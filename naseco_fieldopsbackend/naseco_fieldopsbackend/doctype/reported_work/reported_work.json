@@ -1,0 +1,175 @@
+{
+ "doctype": "DocType",
+ "name": "Reported Work",
+ "module": "Naseco FieldOpsBackend",
+ "autoname": "field:external_id",
+ "istable": 0,
+ "track_changes": 1,
+ "field_order": [
+  "external_id",
+  "outgrower",
+  "plot",
+  "crop_cycle",
+  "stage",
+  "activity",
+  "work_date",
+  "reported_by",
+  "capture_started_at",
+  "capture_ended_at",
+  "worked_polygon",
+  "walk_trace",
+  "gps_accuracy_m",
+  "gps_override_reason",
+  "mapped_area_ha",
+  "unique_area_ha",
+  "inputs_used",
+  "notes",
+  "review_status",
+  "reviewed_by",
+  "reviewed_on",
+  "review_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "external_id",
+   "label": "Mobile ID",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "outgrower",
+   "label": "Outgrower",
+   "fieldtype": "Link",
+   "options": "Outgrower",
+   "reqd": 1
+  },
+  {
+   "fieldname": "plot",
+   "label": "Plot",
+   "fieldtype": "Link",
+   "options": "Farm Plot",
+   "reqd": 1
+  },
+  {
+   "fieldname": "crop_cycle",
+   "label": "Crop Cycle",
+   "fieldtype": "Link",
+   "options": "Crop Cycle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "stage",
+   "label": "Crop Cycle Stage",
+   "fieldtype": "Link",
+   "options": "Crop Cycle Stage"
+  },
+  {
+   "fieldname": "activity",
+   "label": "Activity",
+   "fieldtype": "Select",
+   "options": "Planting\nFertilizer Application\nDetassling\nSpraying\nWeeding\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "work_date",
+   "label": "Work Date",
+   "fieldtype": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reported_by",
+   "label": "Reported By",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "capture_started_at",
+   "label": "Walk Started",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "capture_ended_at",
+   "label": "Walk Ended",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "worked_polygon",
+   "label": "Worked Polygon JSON",
+   "fieldtype": "Long Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "walk_trace",
+   "label": "Original GPS Trace JSON",
+   "fieldtype": "Long Text"
+  },
+  {
+   "fieldname": "gps_accuracy_m",
+   "label": "GPS Accuracy (m)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "gps_override_reason",
+   "label": "Boundary Override Reason",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "mapped_area_ha",
+   "label": "Mapped Area (ha)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "unique_area_ha",
+   "label": "New Unique Area (ha)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "inputs_used",
+   "label": "Inputs Used",
+   "fieldtype": "Table",
+   "options": "Reported Work Input"
+  },
+  {
+   "fieldname": "notes",
+   "label": "Notes",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "review_status",
+   "label": "Review Status",
+   "fieldtype": "Select",
+   "options": "Reported\nAccepted\nReturned\nRejected"
+  },
+  {
+   "fieldname": "reviewed_by",
+   "label": "Reviewed By",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "label": "Reviewed On",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "review_notes",
+   "label": "Review Notes",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Outgrower Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ]
+}

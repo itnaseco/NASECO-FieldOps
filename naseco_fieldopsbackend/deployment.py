@@ -12,6 +12,7 @@ import frappe
 
 
 FIELDOPS_ROLE_NAMES = (
+	"FieldOps Farmer",
 	"Outgrower Supervisor",
 	"Outgrower Manager",
 	"Quality Inspector",
