@@ -531,7 +531,7 @@ MOBILE_HR_SELF_SERVICE_DOCTYPES = {
 	"Employee Advance",
 }
 MOBILE_ROLE_READ = {
-	FARMER_ROLE: {"Outgrower", "Farm Plot", "Crop Cycle", "Crop Cycle Stage", "Stage Input Dispatch", "Reported Work"},
+	FARMER_ROLE: {"Outgrower", "Farm Plot", "Crop Cycle", "Crop Cycle Stage", "Stage Input Dispatch", "Stage Activity", "Reported Work"},
 	OUTGROWER_SUPERVISOR_ROLE: MOBILE_CONTEXT_DOCTYPES
 	| {
 		"Reported Work",
@@ -1340,6 +1340,12 @@ MOBILE_FIELD_MAP = {
 		"gpsAccuracyM": "gps_accuracy_m", "gpsOverrideReason": "gps_override_reason",
 		"mappedAreaHa": "mapped_area_ha", "uniqueAreaHa": "unique_area_ha",
 		"reviewStatus": "review_status", "reportedBy": "reported_by",
+		"stageActivityId": "stage_activity", "activityExceptionReason": "activity_exception_reason",
+		"blockLabel": "block_label",
+		"laborCount": "labor_count", "fuelLitres": "fuel_litres",
+		"rainfallMm": "rainfall_mm", "weatherNotes": "weather_notes",
+		"incidentNotes": "incident_notes", "nextDayPlan": "next_day_plan",
+		"progressStatus": "progress_status",
 	},
 	"Stage Activity": {
 		"activityId": "activity_id",
@@ -2108,6 +2114,8 @@ def _mobile_scope_names(doctype, user=None):
 	if doctype == "Crop Cycle Stage":
 		return set(frappe.get_all(doctype, filters={"crop_cycle": ["in", list(cycles)]}, pluck="name")) if cycles else set()
 	if doctype == "Stage Activity":
+		if FARMER_ROLE in roles:
+			return set(frappe.get_all(doctype, filters={"crop_cycle": ["in", list(cycles)]}, pluck="name")) if cycles else set()
 		return set(frappe.get_all(doctype, filters={"assigned_to": user}, pluck="name"))
 	if doctype == "Field Visit":
 		return set(

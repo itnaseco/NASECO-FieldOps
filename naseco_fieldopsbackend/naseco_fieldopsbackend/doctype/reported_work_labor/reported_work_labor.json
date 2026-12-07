@@ -1,0 +1,31 @@
+{
+ "doctype": "DocType",
+ "name": "Reported Work Labor",
+ "module": "Naseco FieldOpsBackend",
+ "istable": 1,
+ "field_order": [
+  "labor_role",
+  "headcount",
+  "block_label"
+ ],
+ "fields": [
+  {
+   "fieldname": "labor_role",
+   "label": "Work Role",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "headcount",
+   "label": "Workers",
+   "fieldtype": "Int",
+   "reqd": 1
+  },
+  {
+   "fieldname": "block_label",
+   "label": "Block / Area",
+   "fieldtype": "Data"
+  }
+ ],
+ "permissions": []
+}

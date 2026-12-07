@@ -6,14 +6,19 @@
  "istable": 0,
  "track_changes": 1,
  "field_order": [
+  "context_section",
   "external_id",
   "outgrower",
   "plot",
   "crop_cycle",
   "stage",
   "activity",
+  "stage_activity",
+  "activity_exception_reason",
   "work_date",
+  "block_label",
   "reported_by",
+  "mapped_area_section",
   "capture_started_at",
   "capture_ended_at",
   "worked_polygon",
@@ -22,8 +27,20 @@
   "gps_override_reason",
   "mapped_area_ha",
   "unique_area_ha",
+  "resources_section",
   "inputs_used",
+  "labor_count",
+  "labor_details",
+  "provisions",
+  "fuel_litres",
+  "daily_conditions_section",
+  "rainfall_mm",
+  "weather_notes",
+  "progress_status",
+  "incident_notes",
+  "next_day_plan",
   "notes",
+  "review_section",
   "review_status",
   "reviewed_by",
   "reviewed_on",
@@ -66,8 +83,7 @@
   {
    "fieldname": "activity",
    "label": "Activity",
-   "fieldtype": "Select",
-   "options": "Planting\nFertilizer Application\nDetassling\nSpraying\nWeeding\nOther",
+   "fieldtype": "Data",
    "reqd": 1
   },
   {
@@ -80,7 +96,8 @@
    "fieldname": "reported_by",
    "label": "Reported By",
    "fieldtype": "Link",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "capture_started_at",
@@ -116,12 +133,14 @@
   {
    "fieldname": "mapped_area_ha",
    "label": "Mapped Area (ha)",
-   "fieldtype": "Float"
+   "fieldtype": "Float",
+   "read_only": 1
   },
   {
    "fieldname": "unique_area_ha",
    "label": "New Unique Area (ha)",
-   "fieldtype": "Float"
+   "fieldtype": "Float",
+   "read_only": 1
   },
   {
    "fieldname": "inputs_used",
@@ -144,16 +163,107 @@
    "fieldname": "reviewed_by",
    "label": "Reviewed By",
    "fieldtype": "Link",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "reviewed_on",
    "label": "Reviewed On",
-   "fieldtype": "Datetime"
+   "fieldtype": "Datetime",
+   "read_only": 1
   },
   {
    "fieldname": "review_notes",
    "label": "Review Notes",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "stage_activity",
+   "label": "Scheduled Agronomy Activity",
+   "fieldtype": "Link",
+   "options": "Stage Activity"
+  },
+  {
+   "fieldname": "activity_exception_reason",
+   "label": "Unscheduled Activity Reason",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "labor_count",
+   "label": "Total Workers",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "labor_details",
+   "label": "Labour Deployment",
+   "fieldtype": "Table",
+   "options": "Reported Work Labor"
+  },
+  {
+   "fieldname": "fuel_litres",
+   "label": "Fuel Used (L)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "rainfall_mm",
+   "label": "Rainfall (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "weather_notes",
+   "label": "Weather / Forecast",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "incident_notes",
+   "label": "Incident / Accident",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "next_day_plan",
+   "label": "Next Day Plan",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "context_section",
+   "label": "Farm and activity",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "mapped_area_section",
+   "label": "Worked area and GPS",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "resources_section",
+   "label": "Inputs and labour",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "daily_conditions_section",
+   "label": "Daily conditions and follow-up",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "review_section",
+   "label": "Supervisor review",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "block_label",
+   "label": "Block / Section",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "provisions",
+   "label": "Food / Daily Provisions (Informational)",
+   "fieldtype": "Table",
+   "options": "Reported Work Provision"
+  },
+  {
+   "fieldname": "progress_status",
+   "label": "Work Progress / Status",
    "fieldtype": "Small Text"
   }
  ],
@@ -171,5 +281,7 @@
    "write": 1,
    "create": 1
   }
- ]
+ ],
+ "title_field": "activity",
+ "search_fields": "plot,work_date,activity"
 }
