@@ -32,6 +32,7 @@ def _hectares(polygon):
 
 class ReportedWork(Document):
     def validate(self):
+        farmer_only = "FieldOps Farmer" in frappe.get_roles() and not ({"System Manager", "Outgrower Manager"} & set(frappe.get_roles()))
         cycle = frappe.get_doc("Crop Cycle", self.crop_cycle)
         if not cycle.plot or cycle.plot != self.plot:
             frappe.throw(_("The selected plot does not belong to this crop cycle."))
@@ -40,6 +41,24 @@ class ReportedWork(Document):
             frappe.throw(_("The plot does not belong to this outgrower."))
         if self.stage and frappe.db.get_value("Crop Cycle Stage", self.stage, "crop_cycle") != self.crop_cycle:
             frappe.throw(_("The stage does not belong to this crop cycle."))
+        if self.stage_activity:
+            scheduled = frappe.get_doc("Stage Activity", self.stage_activity)
+            if scheduled.crop_cycle != self.crop_cycle:
+                frappe.throw(_("The selected activity does not belong to this crop cycle."))
+            if self.stage and scheduled.stage and scheduled.stage != self.stage:
+                frappe.throw(_("The selected activity belongs to a different stage."))
+            self.stage = scheduled.stage or self.stage
+            self.activity = scheduled.title
+        if flt(self.fuel_litres) < 0 or flt(self.rainfall_mm) < 0:
+            frappe.throw(_("Fuel and rainfall cannot be negative."))
+        for provision in self.provisions or []:
+            if not (provision.provision_name or "").strip() or flt(provision.quantity) <= 0 or not (provision.uom or "").strip():
+                frappe.throw(_("Each daily provision needs a name, positive quantity and unit."))
+        self.labor_count = 0
+        for labor in self.labor_details or []:
+            if not (labor.labor_role or "").strip() or int(labor.headcount or 0) <= 0:
+                frappe.throw(_("Each labour deployment needs a role and positive worker count."))
+            self.labor_count += int(labor.headcount)
         polygon = _points(self.worked_polygon)
         boundary = [(float(v.longitude), float(v.latitude)) for v in plot.polygon or []]
         if len(boundary) >= 3:
@@ -47,17 +66,44 @@ class ReportedWork(Document):
             outside_ha = _hectares(polygon.difference(full_plot))
             if outside_ha > 0.001 and not (self.gps_override_reason or "").strip():
                 frappe.throw(_("The worked portion extends outside the plot. Record a GPS override reason."))
-        if self.is_new() and "FieldOps Farmer" in frappe.get_roles():
+        if self.is_new() and farmer_only:
             owner = frappe.db.get_value("Outgrower", self.outgrower, "farmer_user")
             if owner != frappe.session.user:
                 frappe.throw(_("This farmer account is not linked to the outgrower."), frappe.PermissionError)
         self.mapped_area_ha = round(_hectares(polygon), 4)
         if self.mapped_area_ha <= 0:
             frappe.throw(_("Worked area must be greater than zero."))
+        stage_name = frappe.db.get_value("Crop Cycle Stage", self.stage, "stage_name") if self.stage else None
+        prior_names = frappe.get_all("Reported Work", filters={
+            "crop_cycle": self.crop_cycle, "review_status": ["!=", "Rejected"],
+            "name": ["!=", self.name or ""]}, pluck="name")
+        seen_items = set()
         for row in self.inputs_used or []:
             if flt(row.quantity_used) <= 0:
                 frappe.throw(_("Input consumption must be positive."))
-        if not self.is_new() and "FieldOps Farmer" in frappe.get_roles():
+            if self.is_new() and not row.uom:
+                frappe.throw(_("Specify the unit for input {0}.").format(row.item))
+            if row.item in seen_items:
+                frappe.throw(_("Record each stock item once per work report."))
+            seen_items.add(row.item)
+            planned = [p for p in cycle.planned_inputs or []
+                       if p.item_code == row.item and p.uom == row.uom and (not stage_name or
+                       (p.stage_name or "").strip().casefold() == stage_name.strip().casefold())]
+            if self.is_new() and self.stage_activity and not planned and not (row.variance_reason or "").strip():
+                frappe.throw(_("Explain why input {0} is outside this stage's input plan.").format(row.item))
+            row.planned_rate_per_ha = sum(flt(p.quantity_per_hectare) for p in planned)
+            row.planned_qty = sum(flt(p.planned_qty) for p in planned)
+            dispatches = frappe.get_all("Stage Input Dispatch", filters={
+                "crop_cycle": self.crop_cycle, "item_code": row.item, "unit": row.uom},
+                fields=["quantity", "quantity_dispatched"])
+            row.dispatched_qty = sum(flt(d.quantity_dispatched or d.quantity) for d in dispatches)
+            earlier = frappe.get_all("Reported Work Input", filters={
+                "parent": ["in", prior_names], "item": row.item, "uom": row.uom},
+                fields=["quantity_used"]) if prior_names else []
+            row.prior_reported_qty = sum(flt(p.quantity_used) for p in earlier)
+            row.balance_after_report = row.dispatched_qty - row.prior_reported_qty - flt(row.quantity_used)
+            row.actual_rate_per_ha = flt(row.quantity_used) / self.mapped_area_ha if self.mapped_area_ha else 0
+        if not self.is_new() and farmer_only:
             if self.review_status not in ("Reported", "Returned") or self.reported_by != frappe.session.user:
                 frappe.throw(_("This report cannot be edited by the farmer."), frappe.PermissionError)
         if self.is_new():

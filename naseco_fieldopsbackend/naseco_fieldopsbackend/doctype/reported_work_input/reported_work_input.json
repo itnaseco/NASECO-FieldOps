@@ -7,7 +7,14 @@
  "field_order": [
   "item",
   "quantity_used",
-  "uom"
+  "uom",
+  "variance_reason",
+  "planned_rate_per_ha",
+  "planned_qty",
+  "dispatched_qty",
+  "prior_reported_qty",
+  "balance_after_report",
+  "actual_rate_per_ha"
  ],
  "fields": [
   {
@@ -28,6 +35,47 @@
    "label": "UOM",
    "fieldtype": "Link",
    "options": "UOM"
+  },
+  {
+   "fieldname": "planned_rate_per_ha",
+   "label": "Planned Rate / Ha",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "planned_qty",
+   "label": "Planned Qty",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatched_qty",
+   "label": "Dispatched Qty",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prior_reported_qty",
+   "label": "Earlier Reported Qty",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "balance_after_report",
+   "label": "Dispatch Balance After Report",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_rate_per_ha",
+   "label": "Actual Rate / Ha",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "variance_reason",
+   "label": "Outside Plan / Variance Reason",
+   "fieldtype": "Small Text"
   }
  ],
  "permissions": []

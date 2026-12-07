@@ -1,0 +1,32 @@
+{
+ "doctype": "DocType",
+ "name": "Reported Work Provision",
+ "module": "Naseco FieldOpsBackend",
+ "istable": 1,
+ "field_order": [
+  "provision_name",
+  "quantity",
+  "uom"
+ ],
+ "fields": [
+  {
+   "fieldname": "provision_name",
+   "label": "Provision",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quantity",
+   "label": "Quantity",
+   "fieldtype": "Float",
+   "reqd": 1
+  },
+  {
+   "fieldname": "uom",
+   "label": "Unit",
+   "fieldtype": "Data",
+   "reqd": 1
+  }
+ ],
+ "permissions": []
+}
