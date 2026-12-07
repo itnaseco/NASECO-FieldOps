@@ -18,7 +18,44 @@ from naseco_fieldopsbackend.roles import (
 	OUTGROWER_SUPERVISOR_ROLE,
 	QUALITY_INSPECTOR_ROLE,
 	QUALITY_MANAGER_ROLE,
+	FARMER_ROLE,
 )
+
+
+@frappe.whitelist()
+def mobile_self_profile():
+	if frappe.session.user == "Guest":
+		frappe.throw(_("Sign in to access your mobile profile."), frappe.PermissionError)
+	user = frappe.db.get_value("User", frappe.session.user,
+		["name", "email", "full_name", "enabled"], as_dict=True)
+	if not user or not user.enabled:
+		frappe.throw(_("This user account is disabled."), frappe.PermissionError)
+	user["roles"] = [role for role in frappe.get_roles(frappe.session.user)
+		if role in (FARMER_ROLE, OUTGROWER_SUPERVISOR_ROLE,
+		QUALITY_INSPECTOR_ROLE, OUTGROWER_MANAGER_ROLE, QUALITY_MANAGER_ROLE)]
+	return user
+
+
+@frappe.whitelist()
+def review_reported_work(name, decision, notes=None):
+	if decision not in {"Accepted", "Returned", "Rejected"}:
+		frappe.throw(_("Choose Accepted, Returned or Rejected."))
+	roles = _mobile_roles()
+	if not _mobile_has_management_access(roles):
+		if OUTGROWER_SUPERVISOR_ROLE not in roles:
+			frappe.throw(_("Supervisor access is required."), frappe.PermissionError)
+		grower = frappe.db.get_value("Reported Work", name, "outgrower")
+		if not grower or frappe.db.get_value("Outgrower", grower, "assigned_supervisor") != frappe.session.user:
+			frappe.throw(_("This report is outside your assigned growers."), frappe.PermissionError)
+	doc = frappe.get_doc("Reported Work", name)
+	if doc.review_status not in ("Reported", "Returned"):
+		frappe.throw(_("This report has already received a final review."))
+	doc.review_status = decision
+	doc.review_notes = (notes or "").strip() or None
+	doc.reviewed_by = frappe.session.user
+	doc.reviewed_on = frappe.utils.now_datetime()
+	doc.save(ignore_permissions=True)
+	return {"name": doc.name, "review_status": doc.review_status}
 
 
 def _contains_file_reference(value, file_url):
@@ -395,6 +432,7 @@ BASE_STORE_TO_DOCTYPE = {
 	"plot_crop_assignments": "Plot Crop Assignment",
 	"plot_assignments": "Plot Crop Assignment",
 	"stage_activities": "Stage Activity",
+	"reported_work": "Reported Work",
 	"stage_input_requests": "Stage Input Request",
 	"stage_input_dispatches": "Stage Input Dispatch",
 	"crop_cycle_advance_requests": "Crop Cycle Advance Request",
@@ -444,6 +482,7 @@ STORE_TO_DOCTYPE.update({
 	"FieldCorrectiveAction": "Field Corrective Action",
 	"PlotCropAssignment": "Plot Crop Assignment",
 	"StageActivity": "Stage Activity",
+	"ReportedWork": "Reported Work",
 	"StageInputRequest": "Stage Input Request",
 	"StageInputDispatch": "Stage Input Dispatch",
 	"CropCycleAdvanceRequest": "Crop Cycle Advance Request",
@@ -492,8 +531,10 @@ MOBILE_HR_SELF_SERVICE_DOCTYPES = {
 	"Employee Advance",
 }
 MOBILE_ROLE_READ = {
+	FARMER_ROLE: {"Outgrower", "Farm Plot", "Crop Cycle", "Crop Cycle Stage", "Stage Input Dispatch", "Reported Work"},
 	OUTGROWER_SUPERVISOR_ROLE: MOBILE_CONTEXT_DOCTYPES
 	| {
+		"Reported Work",
 		"Field Visit",
 		"Field Trip",
 		"Agronomy Report",
@@ -514,6 +555,7 @@ MOBILE_ROLE_READ = {
 	},
 }
 MOBILE_ROLE_WRITE = {
+	FARMER_ROLE: {"Reported Work"},
 	OUTGROWER_SUPERVISOR_ROLE: {
 		"Outgrower",
 		"Farm Plot",
@@ -533,6 +575,7 @@ MOBILE_ROLE_WRITE = {
 	},
 }
 MOBILE_ROLE_CREATE = {
+	FARMER_ROLE: {"Reported Work"},
 	OUTGROWER_SUPERVISOR_ROLE: {
 		"Outgrower",
 		"Farm Plot",
@@ -544,12 +587,14 @@ MOBILE_ROLE_CREATE = {
 	QUALITY_INSPECTOR_ROLE: {"Field Visit", "Field Trip", "Inspection", "Seed Harvest Quality Assessment"},
 }
 MOBILE_SERVER_OWNED_FIELDS = {
+	"Reported Work": {"review_status", "reviewed_by", "reviewed_on", "review_notes", "mapped_area_ha", "unique_area_ha", "reported_by"},
 	"Leave Application": {"status", "leave_approver", "workflow_state"},
 	"Employee Advance": {"status", "workflow_state", "paid_amount", "claimed_amount"},
 	"Expense Claim": {
 		"status", "workflow_state", "approval_status", "total_claimed_amount",
 		"total_sanctioned_amount", "total_amount_reimbursed",
 	},
+	"Outgrower": {"farmer_user"},
 	"Farm Plot": {
 		# Derived exclusively from the linked Crop Cycle lifecycle. Accepting the
 		# mobile cache's older value can incorrectly revert an occupied plot.
@@ -708,6 +753,7 @@ ID_FIELD_MAP = {
 	"Inspection": "inspection_id",
 	"Plot Crop Assignment": "assignment_id",
 	"Stage Activity": "activity_id",
+	"Reported Work": "external_id",
 	"Stage Input Request": "request_id",
 	"Stage Input Dispatch": "dispatch_id",
 	"Crop": "crop_id",
@@ -1285,6 +1331,15 @@ MOBILE_FIELD_MAP = {
 		"dueDate": "due_date",
 		"resolutionNotes": "resolution_notes",
 		"closedOn": "closed_on",
+	},
+	"Reported Work": {
+		"externalId": "external_id", "outgrowerId": "outgrower", "plotId": "plot",
+		"cropCycleId": "crop_cycle", "stageId": "stage", "workDate": "work_date",
+		"workedPolygon": "worked_polygon", "walkTrace": "walk_trace",
+		"captureStartedAt": "capture_started_at", "captureEndedAt": "capture_ended_at",
+		"gpsAccuracyM": "gps_accuracy_m", "gpsOverrideReason": "gps_override_reason",
+		"mappedAreaHa": "mapped_area_ha", "uniqueAreaHa": "unique_area_ha",
+		"reviewStatus": "review_status", "reportedBy": "reported_by",
 	},
 	"Stage Activity": {
 		"activityId": "activity_id",
@@ -1949,6 +2004,8 @@ def _mobile_allowed_doctypes(mode="read"):
 	roles = _mobile_roles()
 	if _mobile_has_management_access(roles):
 		return set(STORE_TO_DOCTYPE.values())
+	if FARMER_ROLE in roles:
+		return set(MOBILE_ROLE_READ[FARMER_ROLE] if mode == "read" else MOBILE_ROLE_WRITE[FARMER_ROLE])
 	allowed = set(MOBILE_REFERENCE_DOCTYPES) if mode == "read" else set()
 	if mode == "read" and frappe.session.user != "Guest":
 		allowed.update({"Attendance", "Employee Checkin"})
@@ -1982,7 +2039,7 @@ def _mobile_scope_names(doctype, user=None):
 		) if employees else set()
 	user = user or frappe.session.user
 	roles = _mobile_roles(user)
-	if _mobile_has_management_access(roles) or doctype in MOBILE_REFERENCE_DOCTYPES:
+	if _mobile_has_management_access(roles) or (doctype in MOBILE_REFERENCE_DOCTYPES and FARMER_ROLE not in roles):
 		return None
 
 	supervisor = OUTGROWER_SUPERVISOR_ROLE in roles
@@ -1990,6 +2047,8 @@ def _mobile_scope_names(doctype, user=None):
 	outgrowers = set()
 	cycles = set()
 
+	if FARMER_ROLE in roles:
+		outgrowers.update(frappe.get_all("Outgrower", filters={"farmer_user": user}, pluck="name"))
 	if supervisor:
 		outgrowers.update(
 			frappe.get_all(
@@ -2044,6 +2103,10 @@ def _mobile_scope_names(doctype, user=None):
 				doctype, filters={"assigned_supervisor": user}, pluck="name"
 			)
 		)
+	if doctype == "Reported Work":
+		return set(frappe.get_all(doctype, filters={"outgrower": ["in", list(outgrowers)]}, pluck="name")) if outgrowers else set()
+	if doctype == "Crop Cycle Stage":
+		return set(frappe.get_all(doctype, filters={"crop_cycle": ["in", list(cycles)]}, pluck="name")) if cycles else set()
 	if doctype == "Stage Activity":
 		return set(frappe.get_all(doctype, filters={"assigned_to": user}, pluck="name"))
 	if doctype == "Field Visit":
@@ -2092,6 +2155,8 @@ def _mobile_record_is_in_scope(doctype, name=None, values=None):
 	user = frappe.session.user
 	if doctype in MOBILE_HR_SELF_SERVICE_DOCTYPES:
 		return values.get("employee") in set(_get_attendance_employee_ids({}))
+	if doctype == "Reported Work":
+		return values.get("outgrower") in (_mobile_scope_names("Outgrower") or set()) and values.get("crop_cycle") in (_mobile_scope_names("Crop Cycle") or set()) and values.get("plot") in (_mobile_scope_names("Farm Plot") or set())
 	if doctype == "Outgrower":
 		return values.get("assigned_supervisor") == user
 	if doctype == "Farm Plot":
@@ -2432,6 +2497,8 @@ def _strip_server_owned_mobile_fields(doctype, values):
 	requested_inspection_status = values.get("status") if doctype == "Inspection" else None
 	for fieldname in MOBILE_SERVER_OWNED_FIELDS.get(doctype, set()):
 		values.pop(fieldname, None)
+	if doctype == "Reported Work":
+		values["reported_by"] = frappe.session.user
 	if doctype == "Outgrower" and OUTGROWER_SUPERVISOR_ROLE in _mobile_roles():
 		# The assignment is derived from the authenticated session, never from
 		# editable mobile input. Managers retain review/confirmation authority.

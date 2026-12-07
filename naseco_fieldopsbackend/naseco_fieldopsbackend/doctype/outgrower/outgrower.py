@@ -17,6 +17,13 @@ class Outgrower(Document):
 			)
 
 	def validate(self):
+		if self.farmer_user:
+			if "FieldOps Farmer" not in frappe.get_roles(self.farmer_user):
+				frappe.throw(_("Farmer Mobile User must have the FieldOps Farmer role."))
+			other = frappe.db.get_value("Outgrower", {"farmer_user": self.farmer_user, "name": ["!=", self.name or ""]}, "name")
+			if other:
+				frappe.throw(_("Farmer Mobile User is already linked to another outgrower."))
+
 		self.validate_assigned_supervisor()
 		self.validate_supplier_link()
 		self.validate_bank_account()

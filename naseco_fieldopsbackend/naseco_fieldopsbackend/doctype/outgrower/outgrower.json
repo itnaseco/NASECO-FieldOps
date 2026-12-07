@@ -23,6 +23,7 @@
   "phone",
   "ux_identity_column_2_column",
   "email",
+  "farmer_user",
   "ux_address_section",
   "village",
   "sub_county",
@@ -278,6 +279,12 @@
    "fieldname": "synced",
    "fieldtype": "Check",
    "label": "Synced"
+  },
+  {
+   "fieldname": "farmer_user",
+   "label": "Farmer Mobile User",
+   "fieldtype": "Link",
+   "options": "User"
   }
  ],
  "grid_page_length": 50,

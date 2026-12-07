@@ -1,0 +1,34 @@
+{
+ "doctype": "DocType",
+ "name": "Reported Work Input",
+ "module": "Naseco FieldOpsBackend",
+ "istable": 1,
+ "track_changes": 0,
+ "field_order": [
+  "item",
+  "quantity_used",
+  "uom"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "label": "Stock Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quantity_used",
+   "label": "Quantity Used",
+   "fieldtype": "Float",
+   "reqd": 1
+  },
+  {
+   "fieldname": "uom",
+   "label": "UOM",
+   "fieldtype": "Link",
+   "options": "UOM"
+  }
+ ],
+ "permissions": []
+}
