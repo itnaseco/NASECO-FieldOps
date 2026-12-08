@@ -49,6 +49,7 @@ class ReportedWork(Document):
                 frappe.throw(_("The selected activity belongs to a different stage."))
             self.stage = scheduled.stage or self.stage
             self.activity = scheduled.title
+        self.validate_stage_scope(cycle)
         if flt(self.fuel_litres) < 0 or flt(self.rainfall_mm) < 0:
             frappe.throw(_("Fuel and rainfall cannot be negative."))
         for provision in self.provisions or []:
@@ -119,6 +120,43 @@ class ReportedWork(Document):
         for row in accepted:
             polygon = polygon.difference(_points(row.worked_polygon))
         self.unique_area_ha = round(_hectares(polygon),4) if not polygon.is_empty else 0
+
+    def validate_stage_scope(self, cycle):
+        # Historical records must remain reviewable after a cycle advances.
+        previous = self.get_doc_before_save() if not self.is_new() else None
+        identity_changed = self.is_new() or (previous and any(
+            self.get(field) != previous.get(field)
+            for field in ("crop_cycle", "stage", "stage_activity", "activity")
+        ))
+        if not identity_changed:
+            return
+        if not cycle.current_stage:
+            frappe.throw(_("Start the Crop Cycle stage before reporting work."))
+
+        if not self.stage_activity:
+            if self.stage and self.stage != cycle.current_stage:
+                frappe.throw(_("Unscheduled work can only be reported against the current stage."))
+            self.stage = cycle.current_stage
+            if not (self.activity or "").strip() or not (self.activity_exception_reason or "").strip():
+                frappe.throw(_("Describe unscheduled work and why it was not scheduled."))
+            return
+
+        if not self.stage:
+            frappe.throw(_("The scheduled activity has no crop-cycle stage."))
+        if self.stage == cycle.current_stage:
+            return
+
+        current_order = frappe.db.get_value("Crop Cycle Stage", cycle.current_stage, "order_index")
+        selected_order = frappe.db.get_value("Crop Cycle Stage", self.stage, "order_index")
+        if current_order is None or selected_order is None or int(selected_order) >= int(current_order):
+            frappe.throw(_("Work may only reference the current or an earlier crop-cycle stage."))
+        if not (self.activity_exception_reason or "").strip():
+            if self.is_new() and self.capture_ended_at:
+                # The report may have been captured while this stage was active,
+                # then queued offline until the server advanced. Review remains mandatory.
+                self.activity_exception_reason = "Captured offline; server stage advanced before sync."
+            else:
+                frappe.throw(_("Explain why earlier-stage work is being reported now."))
 
     def on_update(self):
         from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
