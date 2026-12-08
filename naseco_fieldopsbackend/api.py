@@ -3498,6 +3498,25 @@ def _merge_confirmed_cycle_context(data):
 		data[store] = list(merged.values())
 
 
+
+def _resolve_mobile_outgrower_link(mapped):
+	"""Resolve a legacy mobile Outgrower ID without guessing a Frappe name."""
+	value = mapped.get("outgrower")
+	if not isinstance(value, str) or not value.startswith("og_"):
+		return mapped
+	if frappe.db.exists("Outgrower", value):
+		return mapped
+	names = frappe.get_all(
+		"Outgrower", filters={"outgrower_id": value}, pluck="name", limit=2
+	)
+	if len(names) != 1:
+		return mapped
+	if not _mobile_record_is_in_scope("Outgrower", name=names[0]):
+		return mapped
+	mapped["outgrower"] = names[0]
+	return mapped
+
+
 @frappe.whitelist()
 def push_sync_data(data):
 	"""
@@ -3537,6 +3556,7 @@ def push_sync_data(data):
 
 				mapped = _map_mobile_to_doc(doctype, payload)
 				mapped = _strip_server_owned_mobile_fields(doctype, mapped)
+				mapped = _resolve_mobile_outgrower_link(mapped)
 				if doctype == "UOM":
 					mapped["uom_name"] = normalize_uom(mapped.get("uom_name") or record_id)
 				if record_id:
