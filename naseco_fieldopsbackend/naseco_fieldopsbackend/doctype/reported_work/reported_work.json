@@ -203,7 +203,9 @@
   {
    "fieldname": "fuel_litres",
    "label": "Fuel Used (L)",
-   "fieldtype": "Float"
+   "fieldtype": "Float",
+   "hidden": 1,
+   "read_only": 1
   },
   {
    "fieldname": "rainfall_mm",
@@ -213,7 +215,9 @@
   {
    "fieldname": "weather_notes",
    "label": "Weather / Forecast",
-   "fieldtype": "Small Text"
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "read_only": 1
   },
   {
    "fieldname": "incident_notes",

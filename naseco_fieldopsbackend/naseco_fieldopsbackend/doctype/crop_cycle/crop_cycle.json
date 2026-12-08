@@ -66,6 +66,10 @@
   "ux_inputs_and_exposure_tab",
   "ux_recipe_input_plan_section",
   "planned_inputs",
+  "ux_input_reconciliation_section",
+  "reported_planting_area_ha",
+  "verified_planting_area_ha",
+  "input_reconciliation",
   "ux_financial_exposure_section",
   "forecast_input_recovery",
   "forecast_net_payable",
@@ -452,6 +456,33 @@
    "label": "Planned Crop Inputs",
    "options": "Crop Cycle Planned Input",
    "read_only": 1
+  },
+  {
+   "fieldname": "ux_input_reconciliation_section",
+   "fieldtype": "Section Break",
+   "label": "Input Reconciliation"
+  },
+  {
+   "fieldname": "reported_planting_area_ha",
+   "fieldtype": "Float",
+   "label": "Reported Planted Area (ha)",
+   "read_only": 1,
+   "precision": 4
+  },
+  {
+   "fieldname": "verified_planting_area_ha",
+   "fieldtype": "Float",
+   "label": "Accepted Planted Area (ha)",
+   "read_only": 1,
+   "precision": 4
+  },
+  {
+   "fieldname": "input_reconciliation",
+   "fieldtype": "Table",
+   "label": "Planned, Issued and Reported Inputs",
+   "options": "Crop Cycle Input Reconciliation",
+   "read_only": 1,
+   "description": "Server-calculated operational totals. ERPNext Stock Entries remain the stock-ledger authority."
   },
   {
    "fieldname": "ux_financial_exposure_section",
