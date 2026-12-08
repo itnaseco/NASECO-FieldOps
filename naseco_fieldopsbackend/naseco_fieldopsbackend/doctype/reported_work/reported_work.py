@@ -89,12 +89,13 @@ class ReportedWork(Document):
             planned = [p for p in cycle.planned_inputs or []
                        if p.item_code == row.item and p.uom == row.uom and (not stage_name or
                        (p.stage_name or "").strip().casefold() == stage_name.strip().casefold())]
-            if self.is_new() and self.stage_activity and not planned and not (row.variance_reason or "").strip():
+            if self.stage_activity and not planned and not (row.variance_reason or "").strip():
                 frappe.throw(_("Explain why input {0} is outside this stage's input plan.").format(row.item))
             row.planned_rate_per_ha = sum(flt(p.quantity_per_hectare) for p in planned)
             row.planned_qty = sum(flt(p.planned_qty) for p in planned)
             dispatches = frappe.get_all("Stage Input Dispatch", filters={
-                "crop_cycle": self.crop_cycle, "item_code": row.item, "unit": row.uom},
+                "crop_cycle": self.crop_cycle, "item_code": row.item, "unit": row.uom,
+                "workflow_status": "Stock Posted"},
                 fields=["quantity", "quantity_dispatched"])
             row.dispatched_qty = sum(flt(d.quantity_dispatched or d.quantity) for d in dispatches)
             earlier = frappe.get_all("Reported Work Input", filters={
@@ -118,3 +119,11 @@ class ReportedWork(Document):
         for row in accepted:
             polygon = polygon.difference(_points(row.worked_polygon))
         self.unique_area_ha = round(_hectares(polygon),4) if not polygon.is_empty else 0
+
+    def on_update(self):
+        from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
+        refresh_crop_cycle_inputs(self.crop_cycle)
+
+    def after_delete(self):
+        from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
+        refresh_crop_cycle_inputs(self.crop_cycle)

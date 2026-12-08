@@ -1105,6 +1105,8 @@ def sync_input_request_from_stock(doc, method=None):
 			update_modified=False,
 		)
 	sync_reject_disposition_from_stock(doc, method)
+	from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs_from_stock
+	refresh_crop_cycle_inputs_from_stock(doc.name)
 
 
 def sync_advance_request_from_payment(doc, method=None):

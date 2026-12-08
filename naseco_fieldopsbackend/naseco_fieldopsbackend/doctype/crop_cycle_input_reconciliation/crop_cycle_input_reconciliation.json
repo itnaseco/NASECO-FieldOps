@@ -1,0 +1,90 @@
+{
+ "doctype": "DocType",
+ "name": "Crop Cycle Input Reconciliation",
+ "module": "Naseco FieldOpsBackend",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "stage_name",
+  "item",
+  "uom",
+  "planned_qty",
+  "issued_qty",
+  "reported_qty",
+  "verified_qty",
+  "field_balance",
+  "plan_variance",
+  "outside_plan"
+ ],
+ "fields": [
+  {
+   "fieldname": "stage_name",
+   "label": "Stage",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "label": "Stock Item",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "uom",
+   "label": "UOM",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "UOM"
+  },
+  {
+   "fieldname": "planned_qty",
+   "label": "Planned Qty",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "issued_qty",
+   "label": "Stock Posted Qty",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reported_qty",
+   "label": "Reported Qty",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "verified_qty",
+   "label": "Accepted Qty",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "field_balance",
+   "label": "Issued Less Accepted",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "plan_variance",
+   "label": "Accepted Less Planned",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outside_plan",
+   "label": "Outside Plan",
+   "fieldtype": "Check",
+   "read_only": 1
+  }
+ ],
+ "permissions": []
+}
