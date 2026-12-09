@@ -161,6 +161,12 @@ class ReportedWork(Document):
     def on_update(self):
         from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
         refresh_crop_cycle_inputs(self.crop_cycle)
+        previous = self.get_doc_before_save()
+        if not self.worked_map_image or (previous and previous.worked_polygon != self.worked_polygon):
+            frappe.enqueue(
+                "naseco_fieldopsbackend.reported_work_map.generate_reported_work_map",
+                queue="short", enqueue_after_commit=True, name=self.name,
+            )
 
     def after_delete(self):
         from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs

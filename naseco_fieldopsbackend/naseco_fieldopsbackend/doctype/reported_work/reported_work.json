@@ -22,6 +22,7 @@
   "capture_started_at",
   "capture_ended_at",
   "worked_polygon",
+  "worked_map_image",
   "walk_trace",
   "gps_accuracy_m",
   "gps_override_reason",
@@ -261,14 +262,22 @@
   },
   {
    "fieldname": "provisions",
-   "label": "Food / Daily Provisions (Informational)",
+   "label": "Daily Provisions",
    "fieldtype": "Table",
-   "options": "Reported Work Provision"
+   "options": "Reported Work Provision",
+   "description": "Food, fuel and similar daily provisions reported by the farmer. Stock-controlled items must also be entered under Inputs Used."
   },
   {
    "fieldname": "progress_status",
    "label": "Work Progress / Status",
    "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "worked_map_image",
+   "label": "Worked Area Satellite Map",
+   "fieldtype": "Attach Image",
+   "read_only": 1,
+   "description": "Blue outline: full plot. Orange: reported worked portion. Imagery: Esri and licensors."
   }
  ],
  "permissions": [

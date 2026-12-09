@@ -67,12 +67,25 @@ def refresh_crop_cycle_inputs(crop_cycle):
     )
     reported_planting_polygons = []
     accepted_planting_polygons = []
+    provisions = {}
     for report in reports:
         if report.stage in planting_stages and report.worked_polygon:
             polygon = _points(report.worked_polygon)
             reported_planting_polygons.append(polygon)
             if report.review_status == "Accepted":
                 accepted_planting_polygons.append(polygon)
+        for provision in frappe.get_all(
+            "Reported Work Provision", filters={"parent": report.name, "parentfield": "provisions"},
+            fields=["provision_name", "quantity", "uom"],
+        ):
+            label = (provision.provision_name or "").strip()
+            unit = (provision.uom or "").strip()
+            if not label or not unit:
+                continue
+            key = (label.casefold(), unit.casefold())
+            if key not in provisions:
+                provisions[key] = {"provision_name": label, "uom": unit, "quantity": 0.0}
+            provisions[key]["quantity"] += flt(provision.quantity)
         for input_row in frappe.get_all(
             "Reported Work Input", filters={"parent": report.name},
             fields=["item", "uom", "quantity_used"],
@@ -96,6 +109,16 @@ def refresh_crop_cycle_inputs(crop_cycle):
             "plan_variance": totals["accepted"] - totals["planned"],
             "outside_plan": not bool(totals["planned"]),
         }).insert(ignore_permissions=True)
+
+    # Provision totals are informational and never modify the stock ledger.
+    if frappe.db.has_column("Reported Work Provision", "provision_name") and frappe.db.has_column("Crop Cycle", "other_provisions"):
+        frappe.db.delete("Reported Work Provision", {"parent": crop_cycle, "parentfield": "other_provisions"})
+        for idx, row in enumerate((provisions[key] for key in sorted(provisions)), 1):
+            frappe.get_doc({
+                "doctype": "Reported Work Provision",
+                "parent": crop_cycle, "parenttype": "Crop Cycle", "parentfield": "other_provisions",
+                "idx": idx, **row,
+            }).insert(ignore_permissions=True)
 
     # Union avoids double-counting overlapping partial planting walks.
     frappe.db.set_value("Crop Cycle", crop_cycle, {
