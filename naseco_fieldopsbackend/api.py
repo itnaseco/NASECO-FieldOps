@@ -32,7 +32,9 @@ def mobile_self_profile():
 		frappe.throw(_("This user account is disabled."), frappe.PermissionError)
 	user["roles"] = [role for role in frappe.get_roles(frappe.session.user)
 		if role in (FARMER_ROLE, OUTGROWER_SUPERVISOR_ROLE,
-		QUALITY_INSPECTOR_ROLE, OUTGROWER_MANAGER_ROLE, QUALITY_MANAGER_ROLE)]
+		QUALITY_INSPECTOR_ROLE, OUTGROWER_MANAGER_ROLE, QUALITY_MANAGER_ROLE,
+		"Employee", "Employee Self Service", "HR User", "HR Manager")]
+	user["employee_id"] = frappe.db.get_value("Employee", {"user_id": frappe.session.user}, "name")
 	return user
 
 
