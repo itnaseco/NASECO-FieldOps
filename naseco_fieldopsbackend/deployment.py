@@ -281,6 +281,11 @@ def after_migrate():
 	configure_site()
 	_update_season_statuses()
 	_ensure_agronomy_authoring_permission()
+	if frappe.db.has_column("Reported Work", "worked_map_image") and frappe.db.has_column("Crop Cycle", "other_provisions"):
+		frappe.enqueue(
+			"naseco_fieldopsbackend.reported_work_map.backfill_reported_work_derived_fields",
+			queue="long", enqueue_after_commit=True,
+		)
 
 
 def _ensure_agronomy_authoring_permission():
