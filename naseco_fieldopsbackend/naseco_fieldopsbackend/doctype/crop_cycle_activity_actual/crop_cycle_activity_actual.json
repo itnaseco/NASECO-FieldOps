@@ -1,0 +1,78 @@
+{
+ "doctype": "DocType",
+ "name": "Crop Cycle Activity Actual",
+ "module": "Naseco FieldOpsBackend",
+ "istable": 1,
+ "field_order": [
+  "stage",
+  "stage_activity",
+  "activity_template",
+  "activity_name",
+  "reported_area_ha",
+  "accepted_area_ha",
+  "report_count",
+  "accepted_count"
+ ],
+ "fields": [
+  {
+   "fieldname": "stage",
+   "label": "Stage",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "in_list_view": 0,
+   "options": "Crop Cycle Stage"
+  },
+  {
+   "fieldname": "stage_activity",
+   "label": "Scheduled Activity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "in_list_view": 0,
+   "options": "Stage Activity"
+  },
+  {
+   "fieldname": "activity_template",
+   "label": "Activity Template",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "in_list_view": 0,
+   "options": "Agronomy Activity Template"
+  },
+  {
+   "fieldname": "activity_name",
+   "label": "Activity",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reported_area_ha",
+   "label": "Reported Area (ha)",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "accepted_area_ha",
+   "label": "Actual Area (Accepted, ha)",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "report_count",
+   "label": "Reports",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "accepted_count",
+   "label": "Accepted Reports",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "in_list_view": 0
+  }
+ ],
+ "permissions": []
+}

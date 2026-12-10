@@ -69,6 +69,7 @@
   "ux_input_reconciliation_section",
   "reported_planting_area_ha",
   "verified_planting_area_ha",
+  "activity_actuals",
   "input_reconciliation",
   "other_provisions",
   "ux_financial_exposure_section",
@@ -473,7 +474,7 @@
   {
    "fieldname": "verified_planting_area_ha",
    "fieldtype": "Float",
-   "label": "Accepted Planted Area (ha)",
+   "label": "Actual Planted Area (Accepted, ha)",
    "read_only": 1,
    "precision": 4
   },
@@ -557,6 +558,14 @@
    "options": "Reported Work Provision",
    "read_only": 1,
    "description": "Cumulative quantities by provision and unit across non-rejected Reported Work. Informational; not a stock or accounting balance."
+  },
+  {
+   "fieldname": "activity_actuals",
+   "fieldtype": "Table",
+   "label": "Reported Work by Activity",
+   "options": "Crop Cycle Activity Actual",
+   "read_only": 1,
+   "description": "Derived from non-rejected Reported Work. Accepted acreage is the approved actual; overlapping walks within one activity count once."
   }
  ],
  "grid_page_length": 50,
