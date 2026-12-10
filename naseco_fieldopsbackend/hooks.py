@@ -84,9 +84,10 @@ add_to_apps_screen = [
 # Installation
 # ------------
 
-# before_install = "naseco_fieldopsbackend.install.before_install"
+before_install = "naseco_fieldopsbackend.field_resource_catalog.ensure_resource_groups"
 after_install = "naseco_fieldopsbackend.deployment.after_install"
 after_sync = "naseco_fieldopsbackend.deployment.after_sync"
+before_migrate = "naseco_fieldopsbackend.field_resource_catalog.ensure_resource_groups"
 after_migrate = "naseco_fieldopsbackend.deployment.after_migrate"
 
 # Uninstallation

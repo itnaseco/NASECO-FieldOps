@@ -6,6 +6,12 @@
  "field_order": [
   "labor_role",
   "headcount",
+  "service_item",
+  "days_worked",
+  "person_days",
+  "rate_per_person_day",
+  "amount",
+  "cost_bearer",
   "block_label"
  ],
  "fields": [
@@ -25,6 +31,45 @@
    "fieldname": "block_label",
    "label": "Block / Area",
    "fieldtype": "Data"
+  },
+  {
+   "fieldname": "service_item",
+   "label": "Labour Service Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "days_worked",
+   "label": "Days Worked",
+   "fieldtype": "Float",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "person_days",
+   "label": "Person Days",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_per_person_day",
+   "label": "Rate per Person Day",
+   "fieldtype": "Currency"
+  },
+  {
+   "fieldname": "amount",
+   "label": "Estimated Labour Cost",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_bearer",
+   "label": "Cost Borne By",
+   "fieldtype": "Select",
+   "options": "Farmer\nNASECO\nRecoverable from Farmer",
+   "default": "Farmer"
   }
  ],
  "permissions": []
