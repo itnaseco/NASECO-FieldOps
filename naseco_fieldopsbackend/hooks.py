@@ -45,7 +45,7 @@ add_to_apps_screen = [
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Reported Work": "public/js/reported_work_review.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -132,6 +132,7 @@ after_migrate = "naseco_fieldopsbackend.deployment.after_migrate"
 
 permission_query_conditions = {
 	"Outgrower": "naseco_fieldopsbackend.permissions.outgrower_query",
+	"Reported Work": "naseco_fieldopsbackend.permissions.reported_work_query",
 	"Farm Plot": "naseco_fieldopsbackend.permissions.farm_plot_query",
 	"Crop Cycle": "naseco_fieldopsbackend.permissions.crop_cycle_query",
 	"Stage Activity": "naseco_fieldopsbackend.permissions.stage_activity_query",
@@ -145,6 +146,7 @@ permission_query_conditions = {
 }
 has_permission = {
 	"Outgrower": "naseco_fieldopsbackend.permissions.has_permission",
+	"Reported Work": "naseco_fieldopsbackend.permissions.has_permission",
 	"Farm Plot": "naseco_fieldopsbackend.permissions.has_permission",
 	"Crop Cycle": "naseco_fieldopsbackend.permissions.has_permission",
 	"Stage Activity": "naseco_fieldopsbackend.permissions.has_permission",

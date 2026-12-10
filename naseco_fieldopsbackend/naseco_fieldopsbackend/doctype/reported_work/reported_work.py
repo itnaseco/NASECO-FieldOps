@@ -49,6 +49,11 @@ class ReportedWork(Document):
                 frappe.throw(_("The selected activity belongs to a different stage."))
             self.stage = scheduled.stage or self.stage
             self.activity = scheduled.title
+        if self.correction_of:
+            original = frappe.db.get_value("Reported Work", self.correction_of,
+                ["crop_cycle", "outgrower", "review_status"], as_dict=True)
+            if not original or original.crop_cycle != self.crop_cycle or original.outgrower != self.outgrower or original.review_status != "Returned":
+                frappe.throw(_("A correction must reference a returned report for the same crop cycle and outgrower."))
         self.validate_stage_scope(cycle)
         if flt(self.fuel_litres) < 0 or flt(self.rainfall_mm) < 0:
             frappe.throw(_("Fuel and rainfall cannot be negative."))
@@ -133,6 +138,19 @@ class ReportedWork(Document):
         if not self.is_new() and farmer_only:
             if self.review_status not in ("Reported", "Returned") or self.reported_by != frappe.session.user:
                 frappe.throw(_("This report cannot be edited by the farmer."), frappe.PermissionError)
+        previous = self.get_doc_before_save() if not self.is_new() else None
+        if previous and previous.review_status in ("Accepted", "Rejected"):
+            frappe.throw(_("Final reviewed work cannot be edited. Create a correction report instead."))
+        if previous and previous.review_status != self.review_status and self.review_status in ("Accepted", "Returned", "Rejected"):
+            roles = set(frappe.get_roles())
+            manager = frappe.session.user == "Administrator" or "System Manager" in roles or "Outgrower Manager" in roles
+            assigned = frappe.db.get_value("Outgrower", self.outgrower, "assigned_supervisor") == frappe.session.user
+            if not manager and not ("Outgrower Supervisor" in roles and assigned):
+                frappe.throw(_("Only the assigned supervisor or Outgrower Manager may review this report."), frappe.PermissionError)
+            if self.review_status in ("Returned", "Rejected") and not (self.review_notes or "").strip():
+                frappe.throw(_("A review reason is required for returned or rejected work."))
+            self.reviewed_by = frappe.session.user
+            self.reviewed_on = now_datetime()
         if self.is_new():
             self.review_status = "Reported"
             self.reported_by = self.reported_by or frappe.session.user

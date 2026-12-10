@@ -39,17 +39,21 @@ def mobile_self_profile():
 
 
 @frappe.whitelist()
-def review_reported_work(name, decision, notes=None):
+def review_reported_work(name, decision, notes=None, expected_modified=None):
 	if decision not in {"Accepted", "Returned", "Rejected"}:
 		frappe.throw(_("Choose Accepted, Returned or Rejected."))
 	roles = _mobile_roles()
-	if not _mobile_has_management_access(roles):
+	if not ({"System Manager", OUTGROWER_MANAGER_ROLE} & roles or frappe.session.user == "Administrator"):
 		if OUTGROWER_SUPERVISOR_ROLE not in roles:
 			frappe.throw(_("Supervisor access is required."), frappe.PermissionError)
 		grower = frappe.db.get_value("Reported Work", name, "outgrower")
 		if not grower or frappe.db.get_value("Outgrower", grower, "assigned_supervisor") != frappe.session.user:
 			frappe.throw(_("This report is outside your assigned growers."), frappe.PermissionError)
 	doc = frappe.get_doc("Reported Work", name)
+	if expected_modified and str(doc.modified) != str(expected_modified):
+		frappe.throw(_("This report changed since you opened it. Refresh before reviewing."))
+	if decision in ("Returned", "Rejected") and not (notes or "").strip():
+		frappe.throw(_("Give a reason when returning or rejecting reported work."))
 	if doc.review_status not in ("Reported", "Returned"):
 		frappe.throw(_("This report has already received a final review."))
 	doc.review_status = decision
@@ -57,7 +61,7 @@ def review_reported_work(name, decision, notes=None):
 	doc.reviewed_by = frappe.session.user
 	doc.reviewed_on = frappe.utils.now_datetime()
 	doc.save(ignore_permissions=True)
-	return {"name": doc.name, "review_status": doc.review_status}
+	return {"name": doc.name, "review_status": doc.review_status, "modified": str(doc.modified)}
 
 
 def _contains_file_reference(value, file_url):
@@ -1343,7 +1347,7 @@ MOBILE_FIELD_MAP = {
 		"mappedAreaHa": "mapped_area_ha", "uniqueAreaHa": "unique_area_ha",
 		"reviewStatus": "review_status", "reportedBy": "reported_by",
 		"stageActivityId": "stage_activity", "activityExceptionReason": "activity_exception_reason",
-		"blockLabel": "block_label",
+		"blockLabel": "block_label", "correctionOf": "correction_of",
 		"laborCount": "labor_count", "fuelLitres": "fuel_litres",
 		"rainfallMm": "rainfall_mm", "weatherNotes": "weather_notes",
 		"incidentNotes": "incident_notes", "nextDayPlan": "next_day_plan",
