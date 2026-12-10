@@ -1,0 +1,90 @@
+[
+ {
+  "doctype": "Item",
+  "name": "FO-LAB-DETASSLING",
+  "item_code": "FO-LAB-DETASSLING",
+  "item_name": "Detassling Labour",
+  "item_group": "FieldOps Labour Services",
+  "stock_uom": "Person Day",
+  "is_stock_item": 0,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-LAB-PLANTING",
+  "item_code": "FO-LAB-PLANTING",
+  "item_name": "Planting Labour",
+  "item_group": "FieldOps Labour Services",
+  "stock_uom": "Person Day",
+  "is_stock_item": 0,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-LAB-WEEDING",
+  "item_code": "FO-LAB-WEEDING",
+  "item_name": "Weeding Labour",
+  "item_group": "FieldOps Labour Services",
+  "stock_uom": "Person Day",
+  "is_stock_item": 0,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-LAB-SPRAYING",
+  "item_code": "FO-LAB-SPRAYING",
+  "item_name": "Spraying Labour",
+  "item_group": "FieldOps Labour Services",
+  "stock_uom": "Person Day",
+  "is_stock_item": 0,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-LAB-TOPDRESSING",
+  "item_code": "FO-LAB-TOPDRESSING",
+  "item_name": "Topdressing Labour",
+  "item_group": "FieldOps Labour Services",
+  "stock_uom": "Person Day",
+  "is_stock_item": 0,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-PROV-POSHO",
+  "item_code": "FO-PROV-POSHO",
+  "item_name": "Posho",
+  "item_group": "FieldOps Field Provisions",
+  "stock_uom": "Kg",
+  "is_stock_item": 1,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-PROV-BEANS",
+  "item_code": "FO-PROV-BEANS",
+  "item_name": "Beans",
+  "item_group": "FieldOps Field Provisions",
+  "stock_uom": "Kg",
+  "is_stock_item": 1,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ },
+ {
+  "doctype": "Item",
+  "name": "FO-PROV-FUEL",
+  "item_code": "FO-PROV-FUEL",
+  "item_name": "Field Fuel",
+  "item_group": "FieldOps Field Provisions",
+  "stock_uom": "Litre",
+  "is_stock_item": 1,
+  "is_purchase_item": 1,
+  "is_sales_item": 0
+ }
+]

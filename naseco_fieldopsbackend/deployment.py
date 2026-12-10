@@ -165,6 +165,8 @@ FIXTURES = [
 	_named_fixture("Crop", CORE_CROPS),
 	_named_fixture("Crop Variety", CORE_VARIETIES),
 	_named_fixture("Visit Type", CORE_VISIT_TYPES),
+	_named_fixture("Item Group", ("FieldOps Labour Services", "FieldOps Field Provisions")),
+	_named_fixture("Item", ("FO-LAB-DETASSLING", "FO-LAB-PLANTING", "FO-LAB-WEEDING", "FO-LAB-SPRAYING", "FO-LAB-TOPDRESSING", "FO-PROV-POSHO", "FO-PROV-BEANS", "FO-PROV-FUEL")),
 	_named_fixture("Inspection Attribute", CORE_INSPECTION_ATTRIBUTES),
 	_named_fixture("Inspection Parameter", CORE_INSPECTION_PARAMETERS),
 	_named_fixture("Inspection Template", CORE_INSPECTION_TEMPLATES),

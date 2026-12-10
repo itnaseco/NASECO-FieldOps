@@ -7,6 +7,11 @@
  "field_order": [
   "stage_name",
   "item",
+  "resource_type",
+  "description",
+  "cost_bearer",
+  "reported_cost",
+  "verified_cost",
   "uom",
   "planned_qty",
   "issued_qty",
@@ -26,7 +31,7 @@
   },
   {
    "fieldname": "item",
-   "label": "Stock Item",
+   "label": "Item",
    "fieldtype": "Link",
    "read_only": 1,
    "options": "Item",
@@ -83,6 +88,37 @@
    "fieldname": "outside_plan",
    "label": "Outside Plan",
    "fieldtype": "Check",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resource_type",
+   "label": "Resource Type",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "label": "Description",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_bearer",
+   "label": "Cost Borne By",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reported_cost",
+   "label": "Estimated Reported Cost",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "verified_cost",
+   "label": "Estimated Accepted Cost",
+   "fieldtype": "Currency",
    "read_only": 1
   }
  ],

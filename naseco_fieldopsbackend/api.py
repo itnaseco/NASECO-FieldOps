@@ -3413,6 +3413,9 @@ def get_sync_data(last_sync=None, officer_region=None, **kwargs):
 			except Exception as e:
 				frappe.log_error(f"Error fetching reference {doctype}: {str(e)}")
 
+		from naseco_fieldopsbackend.field_resource_catalog import mobile_catalog
+		data["field_resources"] = mobile_catalog()
+
 		_merge_confirmed_cycle_context(data)
 
 		deletions = _get_sync_deletions(sync_doctypes, last_sync_dt)

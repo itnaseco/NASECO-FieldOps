@@ -5,6 +5,10 @@
  "istable": 1,
  "field_order": [
   "provision_name",
+  "item",
+  "rate",
+  "amount",
+  "cost_bearer",
   "quantity",
   "uom"
  ],
@@ -29,6 +33,31 @@
    "fieldtype": "Data",
    "reqd": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "label": "Provision Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate",
+   "label": "Estimated Unit Rate",
+   "fieldtype": "Currency"
+  },
+  {
+   "fieldname": "amount",
+   "label": "Estimated Cost",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_bearer",
+   "label": "Cost Borne By",
+   "fieldtype": "Select",
+   "options": "Farmer\nNASECO\nRecoverable from Farmer",
+   "default": "Farmer"
   }
  ],
  "permissions": []

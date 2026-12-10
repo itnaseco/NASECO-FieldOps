@@ -1,0 +1,16 @@
+[
+ {
+  "doctype": "Item Group",
+  "name": "FieldOps Labour Services",
+  "item_group_name": "FieldOps Labour Services",
+  "parent_item_group": "All Item Groups",
+  "is_group": 0
+ },
+ {
+  "doctype": "Item Group",
+  "name": "FieldOps Field Provisions",
+  "item_group_name": "FieldOps Field Provisions",
+  "parent_item_group": "All Item Groups",
+  "is_group": 0
+ }
+]

@@ -52,13 +52,38 @@ class ReportedWork(Document):
         self.validate_stage_scope(cycle)
         if flt(self.fuel_litres) < 0 or flt(self.rainfall_mm) < 0:
             frappe.throw(_("Fuel and rainfall cannot be negative."))
+        from naseco_fieldopsbackend.field_resource_catalog import (
+            LABOUR_GROUP, PROVISION_GROUP, validate_resource_item,
+        )
+        input_items = {row.item for row in self.inputs_used or [] if row.item}
         for provision in self.provisions or []:
             if not (provision.provision_name or "").strip() or flt(provision.quantity) <= 0 or not (provision.uom or "").strip():
                 frappe.throw(_("Each daily provision needs a name, positive quantity and unit."))
+            if provision.item:
+                item = validate_resource_item(provision.item, PROVISION_GROUP)
+                if provision.item in input_items:
+                    frappe.throw(_("Record item {0} once, as an input or a provision.").format(provision.item))
+                from naseco_fieldopsbackend.uom import get_item_uom_conversion
+                get_item_uom_conversion(provision.item, provision.uom)
+                provision.provision_name = item.item_name
+            if flt(provision.rate) < 0:
+                frappe.throw(_("Provision rate cannot be negative."))
+            provision.amount = round(flt(provision.quantity) * flt(provision.rate), 2)
+            provision.cost_bearer = provision.cost_bearer or "Farmer"
         self.labor_count = 0
         for labor in self.labor_details or []:
             if not (labor.labor_role or "").strip() or int(labor.headcount or 0) <= 0:
                 frappe.throw(_("Each labour deployment needs a role and positive worker count."))
+            if labor.service_item:
+                item = validate_resource_item(labor.service_item, LABOUR_GROUP, stock_required=False)
+                labor.labor_role = item.item_name
+            days = flt(labor.days_worked) if labor.days_worked is not None else 1
+            if days <= 0 or days > 1 or flt(labor.rate_per_person_day) < 0:
+                frappe.throw(_("Daily labour requires a day fraction above zero and at most one, and a non-negative rate."))
+            labor.days_worked = days
+            labor.person_days = round(int(labor.headcount) * days, 3)
+            labor.amount = round(labor.person_days * flt(labor.rate_per_person_day), 2)
+            labor.cost_bearer = labor.cost_bearer or "Farmer"
             self.labor_count += int(labor.headcount)
         polygon = _points(self.worked_polygon)
         boundary = [(float(v.longitude), float(v.latitude)) for v in plot.polygon or []]
