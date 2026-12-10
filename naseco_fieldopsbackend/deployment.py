@@ -276,6 +276,11 @@ def after_sync():
 	configure_site()
 	_update_season_statuses()
 	_ensure_agronomy_authoring_permission()
+	if frappe.db.table_exists("Crop Cycle Activity Actual"):
+		frappe.enqueue(
+			"naseco_fieldopsbackend.input_reconciliation.backfill_reported_work_rollups",
+			queue="long", enqueue_after_commit=True,
+		)
 
 
 def after_migrate():

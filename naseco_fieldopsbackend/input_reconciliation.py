@@ -63,14 +63,34 @@ def refresh_crop_cycle_inputs(crop_cycle):
 
     reports = frappe.get_all(
         "Reported Work", filters={"crop_cycle": crop_cycle, "review_status": ["!=", "Rejected"]},
-        fields=["name", "stage", "review_status", "worked_polygon"],
+        fields=["name", "stage", "stage_activity", "activity", "review_status", "worked_polygon"],
     )
     reported_planting_polygons = []
     accepted_planting_polygons = []
     provisions = {}
+    activity_groups = {}
     resources = defaultdict(lambda: {"reported": 0.0, "accepted": 0.0, "reported_cost": 0.0, "verified_cost": 0.0})
+    scheduled = {row.name: row for row in frappe.get_all(
+        "Stage Activity", filters={"crop_cycle": crop_cycle},
+        fields=["name", "title", "activity_template", "stage"])}
     for report in reports:
-        if report.stage in planting_stages and report.worked_polygon:
+        scheduled_activity = scheduled.get(report.stage_activity) if report.stage_activity else None
+        activity_name = (scheduled_activity.title if scheduled_activity else report.activity or "Unscheduled work").strip()
+        activity_template = scheduled_activity.activity_template if scheduled_activity else None
+        key = (report.stage or "", report.stage_activity or "", activity_template or "", activity_name.casefold())
+        group = activity_groups.setdefault(key, {
+            "stage": report.stage, "stage_activity": report.stage_activity,
+            "activity_template": activity_template, "activity_name": activity_name,
+            "reported_polygons": [], "accepted_polygons": [], "report_count": 0, "accepted_count": 0})
+        group["report_count"] += 1
+        if report.review_status == "Accepted":
+            group["accepted_count"] += 1
+        if report.worked_polygon:
+            worked = _points(report.worked_polygon)
+            group["reported_polygons"].append(worked)
+            if report.review_status == "Accepted":
+                group["accepted_polygons"].append(worked)
+        if report.stage in planting_stages and report.worked_polygon and _is_planting_work(activity_name, activity_template):
             polygon = _points(report.worked_polygon)
             reported_planting_polygons.append(polygon)
             if report.review_status == "Accepted":
@@ -158,8 +178,21 @@ def refresh_crop_cycle_inputs(crop_cycle):
             "verified_cost": totals["verified_cost"], "outside_plan": 1,
         }).insert(ignore_permissions=True)
 
+    if frappe.db.table_exists("Crop Cycle Activity Actual") and frappe.get_meta("Crop Cycle").has_field("activity_actuals"):
+        frappe.db.delete("Crop Cycle Activity Actual", {"parent": crop_cycle, "parentfield": "activity_actuals"})
+        for idx, group in enumerate(activity_groups.values(), 1):
+            frappe.get_doc({
+                "doctype": "Crop Cycle Activity Actual", "parent": crop_cycle,
+                "parenttype": "Crop Cycle", "parentfield": "activity_actuals", "idx": idx,
+                "stage": group["stage"], "stage_activity": group["stage_activity"],
+                "activity_template": group["activity_template"], "activity_name": group["activity_name"],
+                "reported_area_ha": _union_area(group["reported_polygons"]),
+                "accepted_area_ha": _union_area(group["accepted_polygons"]),
+                "report_count": group["report_count"], "accepted_count": group["accepted_count"],
+            }).insert(ignore_permissions=True)
+
     # Provision totals are informational and never modify the stock ledger.
-    if frappe.db.has_column("Reported Work Provision", "provision_name") and frappe.db.has_column("Crop Cycle", "other_provisions"):
+    if frappe.get_meta("Crop Cycle").has_field("other_provisions"):
         frappe.db.delete("Reported Work Provision", {"parent": crop_cycle, "parentfield": "other_provisions"})
         for idx, row in enumerate((provisions[key] for key in sorted(provisions)), 1):
             frappe.get_doc({
@@ -175,3 +208,23 @@ def refresh_crop_cycle_inputs(crop_cycle):
         "verified_planting_area_ha": round(_hectares(unary_union(accepted_planting_polygons)), 4)
         if accepted_planting_polygons else 0,
     }, update_modified=False)
+
+
+def _is_planting_work(activity_name, activity_template):
+    identity = f"{activity_template or ''} {activity_name or ''}".casefold()
+    return any(term in identity for term in ("planting", "sowing", "seeding"))
+
+
+def _union_area(polygons):
+    return round(_hectares(unary_union(polygons)), 4) if polygons else 0.0
+
+
+def backfill_reported_work_rollups():
+    """Rebuild derived rows for previously saved reports."""
+    if not frappe.db.table_exists("Crop Cycle Activity Actual"):
+        return
+    cycles = frappe.get_all("Reported Work", fields=["crop_cycle"], group_by="crop_cycle")
+    for row in cycles:
+        if row.crop_cycle:
+            refresh_crop_cycle_inputs(row.crop_cycle)
+            frappe.db.commit()
