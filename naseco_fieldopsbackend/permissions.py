@@ -44,6 +44,11 @@ def get_permission_query_conditions(user=None, doctype=None):
 	if OUTGROWER_SUPERVISOR_ROLE in roles:
 		conditions = {
 			"Outgrower": f"`tabOutgrower`.assigned_supervisor = {user_sql}",
+			"Reported Work": (
+				"exists (select 1 from `tabOutgrower` og "
+				"where og.name = `tabReported Work`.outgrower "
+				f"and og.assigned_supervisor = {user_sql})"
+			),
 			"Farm Plot": (
 				"exists (select 1 from `tabOutgrower` og "
 				"where og.name = `tabFarm Plot`.outgrower "
@@ -159,3 +164,7 @@ def production_lot_query(user=None):
 
 def harvest_quality_query(user=None):
 	return get_permission_query_conditions(user, "Seed Harvest Quality Assessment")
+
+
+def reported_work_query(user=None):
+	return get_permission_query_conditions(user, "Reported Work")

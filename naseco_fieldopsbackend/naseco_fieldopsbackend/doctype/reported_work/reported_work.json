@@ -42,6 +42,7 @@
   "next_day_plan",
   "notes",
   "review_section",
+  "correction_of",
   "review_status",
   "reviewed_by",
   "reviewed_on",
@@ -278,6 +279,14 @@
    "fieldtype": "Attach Image",
    "read_only": 1,
    "description": "Blue outline: full plot. Orange: reported worked portion. Imagery: Esri and licensors."
+  },
+  {
+   "fieldname": "correction_of",
+   "fieldtype": "Link",
+   "label": "Correction Of",
+   "options": "Reported Work",
+   "read_only": 1,
+   "description": "Returned report that this new report corrects."
   }
  ],
  "permissions": [
@@ -293,6 +302,11 @@
    "read": 1,
    "write": 1,
    "create": 1
+  },
+  {
+   "role": "Outgrower Supervisor",
+   "read": 1,
+   "write": 1
   }
  ],
  "title_field": "activity",

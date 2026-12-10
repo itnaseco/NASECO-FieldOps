@@ -62,7 +62,7 @@ def refresh_crop_cycle_inputs(crop_cycle):
             values[key]["issued"] += flt(dispatch.quantity_dispatched)
 
     reports = frappe.get_all(
-        "Reported Work", filters={"crop_cycle": crop_cycle, "review_status": ["!=", "Rejected"]},
+        "Reported Work", filters={"crop_cycle": crop_cycle, "review_status": ["in", ["Reported", "Accepted"]]},
         fields=["name", "stage", "stage_activity", "activity", "review_status", "worked_polygon"],
     )
     reported_planting_polygons = []
