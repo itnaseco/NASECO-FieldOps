@@ -8,19 +8,21 @@
  "engine": "InnoDB",
  "field_order": [
   "form_layout_0_section_break",
-  "production_plan",
-  "production_target_id",
   "crop_cycle",
   "stage_name",
-  "stage_id",
   "stage_code",
-  "crop",
   "order_index",
+  "stage_identity_column",
+  "crop",
   "status",
+  "production_plan",
+  "production_target_id",
+  "stage_id",
   "form_layout_10_section_break",
   "start_date",
   "end_date",
   "duration_days",
+  "stage_progress_column",
   "completion_percentage",
   "mandatory_activity_count",
   "completed_activity_count",
@@ -35,21 +37,6 @@
    "fieldname": "form_layout_0_section_break",
    "fieldtype": "Section Break",
    "label": "Stage Identity"
-  },
-  {
-   "fieldname": "production_plan",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Production Plan",
-   "options": "Season Production Plan",
-   "read_only": 1
-  },
-  {
-   "fieldname": "production_target_id",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Production Target ID",
-   "read_only": 1
   },
   {
    "fieldname": "crop_cycle",
@@ -67,12 +54,6 @@
    "reqd": 1
   },
   {
-   "fieldname": "stage_id",
-   "fieldtype": "Data",
-   "label": "Stage ID",
-   "unique": 1
-  },
-  {
    "fieldname": "stage_code",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -81,16 +62,21 @@
    "reqd": 1
   },
   {
-   "fieldname": "crop",
-   "fieldtype": "Link",
-   "label": "Crop",
-   "options": "Crop"
-  },
-  {
    "fieldname": "order_index",
    "fieldtype": "Int",
    "label": "Order Index",
    "reqd": 1
+  },
+  {
+   "fieldname": "stage_identity_column",
+   "fieldtype": "Column Break",
+   "label": "Crop and Status"
+  },
+  {
+   "fieldname": "crop",
+   "fieldtype": "Link",
+   "label": "Crop",
+   "options": "Crop"
   },
   {
    "fieldname": "status",
@@ -98,6 +84,27 @@
    "label": "Status",
    "options": "Pending\nIn Progress\nCompleted\nSkipped",
    "default": "Pending"
+  },
+  {
+   "fieldname": "production_plan",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Production Plan",
+   "options": "Season Production Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "production_target_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Production Target ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stage_id",
+   "fieldtype": "Data",
+   "label": "Stage ID",
+   "unique": 1
   },
   {
    "fieldname": "form_layout_10_section_break",
@@ -118,6 +125,11 @@
    "fieldname": "duration_days",
    "fieldtype": "Int",
    "label": "Duration (Days)"
+  },
+  {
+   "fieldname": "stage_progress_column",
+   "fieldtype": "Column Break",
+   "label": "Progress"
   },
   {
    "fieldname": "completion_percentage",
@@ -149,7 +161,7 @@
   {
    "fieldname": "form_layout_18_section_break",
    "fieldtype": "Section Break",
-   "label": "Stage Inputs"
+   "label": "Required Stage Inputs"
   },
   {
    "fieldname": "inputs",

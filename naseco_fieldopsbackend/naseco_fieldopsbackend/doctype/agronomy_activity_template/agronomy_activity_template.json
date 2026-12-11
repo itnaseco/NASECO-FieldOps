@@ -11,10 +11,12 @@
   "crop_recipe",
   "stage_name",
   "active",
+  "activity_description_section",
   "description",
   "form_layout_6_section_break",
   "day_offset_from_planting",
   "day_offset_end",
+  "agronomy_schedule_column",
   "responsible_party",
   "priority",
   "mandatory",
@@ -59,6 +61,11 @@
    "label": "Active"
   },
   {
+   "fieldname": "activity_description_section",
+   "fieldtype": "Section Break",
+   "label": "Activity Description"
+  },
+  {
    "fieldname": "description",
    "fieldtype": "Text",
    "label": "Description"
@@ -79,6 +86,11 @@
    "fieldname": "day_offset_end",
    "fieldtype": "Int",
    "label": "Day Offset End"
+  },
+  {
+   "fieldname": "agronomy_schedule_column",
+   "fieldtype": "Column Break",
+   "label": "Responsibility"
   },
   {
    "default": "Supervisor / Farmer",

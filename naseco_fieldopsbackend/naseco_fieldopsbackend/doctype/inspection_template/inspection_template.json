@@ -10,8 +10,10 @@
   "template_name",
   "inspection_type",
   "stage_definition",
+  "inspection_identity_column",
   "crop_stage",
   "active",
+  "template_description_section",
   "description",
   "form_layout_6_section_break",
   "default_assigned_to",
@@ -49,6 +51,11 @@
    "description": "The recipe stage that owns this inspection; Flowering may have several inspection templates."
   },
   {
+   "fieldname": "inspection_identity_column",
+   "fieldtype": "Column Break",
+   "label": "Stage and Status"
+  },
+  {
    "fieldname": "crop_stage",
    "fieldtype": "Data",
    "label": "Crop Stage",
@@ -62,6 +69,11 @@
    "label": "Active"
   },
   {
+   "fieldname": "template_description_section",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
+  },
+  {
    "fieldname": "description",
    "fieldtype": "Text",
    "label": "Description"
@@ -69,7 +81,7 @@
   {
    "fieldname": "form_layout_6_section_break",
    "fieldtype": "Section Break",
-   "label": "Assignment and Schedule"
+   "label": "Assignment and Timing"
   },
   {
    "fieldname": "default_assigned_to",
@@ -92,7 +104,7 @@
   {
    "fieldname": "form_layout_10_section_break",
    "fieldtype": "Section Break",
-   "label": "Sampling Rule"
+   "label": "Sampling"
   },
   {
    "default": "4",
