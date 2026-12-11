@@ -6,54 +6,71 @@
  "istable": 0,
  "track_changes": 1,
  "field_order": [
+  "work_tab",
   "context_section",
-  "external_id",
   "outgrower",
   "plot",
   "crop_cycle",
   "stage",
-  "activity",
+  "context_column",
   "stage_activity",
+  "activity",
   "activity_exception_reason",
   "work_date",
   "block_label",
   "reported_by",
+  "worked_area_tab",
   "mapped_area_section",
-  "capture_started_at",
-  "capture_ended_at",
-  "worked_polygon",
   "worked_map_image",
-  "walk_trace",
-  "gps_accuracy_m",
-  "gps_override_reason",
+  "area_measurements_section",
   "mapped_area_ha",
   "unique_area_ha",
-  "resources_section",
+  "gps_accuracy_m",
+  "gps_override_reason",
+  "capture_column",
+  "capture_started_at",
+  "capture_ended_at",
+  "raw_gps_section",
+  "worked_polygon",
+  "walk_trace",
+  "resources_tab",
+  "stock_inputs_section",
   "inputs_used",
+  "labour_section",
   "labor_count",
   "labor_details",
+  "provisions_section",
   "provisions",
   "fuel_litres",
+  "daily_tab",
   "daily_conditions_section",
   "rainfall_mm",
   "weather_notes",
   "progress_status",
+  "follow_up_section",
   "incident_notes",
   "next_day_plan",
   "notes",
+  "review_tab",
   "review_section",
-  "correction_of",
   "review_status",
+  "review_notes",
+  "review_audit_column",
   "reviewed_by",
   "reviewed_on",
-  "review_notes"
+  "correction_of",
+  "external_id"
  ],
  "fields": [
   {
-   "fieldname": "external_id",
-   "label": "Mobile ID",
-   "fieldtype": "Data",
-   "reqd": 1
+   "fieldname": "work_tab",
+   "fieldtype": "Tab Break",
+   "label": "Work"
+  },
+  {
+   "fieldname": "context_section",
+   "label": "Farm and Activity",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "outgrower",
@@ -83,16 +100,37 @@
    "options": "Crop Cycle Stage"
   },
   {
+   "fieldname": "context_column",
+   "fieldtype": "Column Break",
+   "label": "Activity"
+  },
+  {
+   "fieldname": "stage_activity",
+   "label": "Scheduled Agronomy Activity",
+   "fieldtype": "Link",
+   "options": "Stage Activity"
+  },
+  {
    "fieldname": "activity",
    "label": "Activity",
    "fieldtype": "Data",
    "reqd": 1
   },
   {
+   "fieldname": "activity_exception_reason",
+   "label": "Unscheduled Activity Reason",
+   "fieldtype": "Small Text"
+  },
+  {
    "fieldname": "work_date",
    "label": "Work Date",
    "fieldtype": "Date",
    "reqd": 1
+  },
+  {
+   "fieldname": "block_label",
+   "label": "Block / Section",
+   "fieldtype": "Data"
   },
   {
    "fieldname": "reported_by",
@@ -102,35 +140,26 @@
    "read_only": 1
   },
   {
-   "fieldname": "capture_started_at",
-   "label": "Walk Started",
-   "fieldtype": "Datetime"
+   "fieldname": "worked_area_tab",
+   "fieldtype": "Tab Break",
+   "label": "Worked Area"
   },
   {
-   "fieldname": "capture_ended_at",
-   "label": "Walk Ended",
-   "fieldtype": "Datetime"
+   "fieldname": "mapped_area_section",
+   "label": "Worked Area Map",
+   "fieldtype": "Section Break"
   },
   {
-   "fieldname": "worked_polygon",
-   "label": "Worked Polygon JSON",
-   "fieldtype": "Long Text",
-   "reqd": 1
+   "fieldname": "worked_map_image",
+   "label": "Worked Area Satellite Map",
+   "fieldtype": "Attach Image",
+   "read_only": 1,
+   "description": "Blue outline: full plot. Orange: reported worked portion. Imagery: Esri and licensors."
   },
   {
-   "fieldname": "walk_trace",
-   "label": "Original GPS Trace JSON",
-   "fieldtype": "Long Text"
-  },
-  {
-   "fieldname": "gps_accuracy_m",
-   "label": "GPS Accuracy (m)",
-   "fieldtype": "Float"
-  },
-  {
-   "fieldname": "gps_override_reason",
-   "label": "Boundary Override Reason",
-   "fieldtype": "Small Text"
+   "fieldname": "area_measurements_section",
+   "fieldtype": "Section Break",
+   "label": "Area and GPS Accuracy"
   },
   {
    "fieldname": "mapped_area_ha",
@@ -145,10 +174,140 @@
    "read_only": 1
   },
   {
+   "fieldname": "gps_accuracy_m",
+   "label": "GPS Accuracy (m)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "gps_override_reason",
+   "label": "Boundary Override Reason",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "capture_column",
+   "fieldtype": "Column Break",
+   "label": "Walk Timing"
+  },
+  {
+   "fieldname": "capture_started_at",
+   "label": "Walk Started",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "capture_ended_at",
+   "label": "Walk Ended",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "raw_gps_section",
+   "fieldtype": "Section Break",
+   "label": "Raw GPS Data",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "worked_polygon",
+   "label": "Worked Polygon JSON",
+   "fieldtype": "Long Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "walk_trace",
+   "label": "Original GPS Trace JSON",
+   "fieldtype": "Long Text"
+  },
+  {
+   "fieldname": "resources_tab",
+   "fieldtype": "Tab Break",
+   "label": "Inputs and Labour"
+  },
+  {
+   "fieldname": "stock_inputs_section",
+   "fieldtype": "Section Break",
+   "label": "Stock Inputs Used"
+  },
+  {
    "fieldname": "inputs_used",
    "label": "Inputs Used",
    "fieldtype": "Table",
    "options": "Reported Work Input"
+  },
+  {
+   "fieldname": "labour_section",
+   "fieldtype": "Section Break",
+   "label": "Labour Deployment"
+  },
+  {
+   "fieldname": "labor_count",
+   "label": "Total Workers",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "labor_details",
+   "label": "Labour Deployment",
+   "fieldtype": "Table",
+   "options": "Reported Work Labor"
+  },
+  {
+   "fieldname": "provisions_section",
+   "fieldtype": "Section Break",
+   "label": "Daily Provisions"
+  },
+  {
+   "fieldname": "provisions",
+   "label": "Daily Provisions",
+   "fieldtype": "Table",
+   "options": "Reported Work Provision",
+   "description": "Food, fuel and similar daily provisions reported by the farmer. Stock-controlled items must also be entered under Inputs Used."
+  },
+  {
+   "fieldname": "fuel_litres",
+   "label": "Fuel Used (L)",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "daily_tab",
+   "fieldtype": "Tab Break",
+   "label": "Daily Notes"
+  },
+  {
+   "fieldname": "daily_conditions_section",
+   "label": "Conditions and Progress",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "rainfall_mm",
+   "label": "Rainfall (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "weather_notes",
+   "label": "Weather / Forecast",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "progress_status",
+   "label": "Work Progress / Status",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "follow_up_section",
+   "fieldtype": "Section Break",
+   "label": "Incidents and Next Steps"
+  },
+  {
+   "fieldname": "incident_notes",
+   "label": "Incident / Accident",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "next_day_plan",
+   "label": "Next Day Plan",
+   "fieldtype": "Small Text"
   },
   {
    "fieldname": "notes",
@@ -156,10 +315,30 @@
    "fieldtype": "Small Text"
   },
   {
+   "fieldname": "review_tab",
+   "fieldtype": "Tab Break",
+   "label": "Supervisor Review"
+  },
+  {
+   "fieldname": "review_section",
+   "label": "Review Decision",
+   "fieldtype": "Section Break"
+  },
+  {
    "fieldname": "review_status",
    "label": "Review Status",
    "fieldtype": "Select",
    "options": "Reported\nAccepted\nReturned\nRejected"
+  },
+  {
+   "fieldname": "review_notes",
+   "label": "Review Notes",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "review_audit_column",
+   "fieldtype": "Column Break",
+   "label": "Review Audit"
   },
   {
    "fieldname": "reviewed_by",
@@ -175,118 +354,18 @@
    "read_only": 1
   },
   {
-   "fieldname": "review_notes",
-   "label": "Review Notes",
-   "fieldtype": "Small Text"
-  },
-  {
-   "fieldname": "stage_activity",
-   "label": "Scheduled Agronomy Activity",
-   "fieldtype": "Link",
-   "options": "Stage Activity"
-  },
-  {
-   "fieldname": "activity_exception_reason",
-   "label": "Unscheduled Activity Reason",
-   "fieldtype": "Small Text"
-  },
-  {
-   "fieldname": "labor_count",
-   "label": "Total Workers",
-   "fieldtype": "Int",
-   "read_only": 1
-  },
-  {
-   "fieldname": "labor_details",
-   "label": "Labour Deployment",
-   "fieldtype": "Table",
-   "options": "Reported Work Labor"
-  },
-  {
-   "fieldname": "fuel_litres",
-   "label": "Fuel Used (L)",
-   "fieldtype": "Float",
-   "hidden": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "rainfall_mm",
-   "label": "Rainfall (mm)",
-   "fieldtype": "Float"
-  },
-  {
-   "fieldname": "weather_notes",
-   "label": "Weather / Forecast",
-   "fieldtype": "Small Text",
-   "hidden": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "incident_notes",
-   "label": "Incident / Accident",
-   "fieldtype": "Small Text"
-  },
-  {
-   "fieldname": "next_day_plan",
-   "label": "Next Day Plan",
-   "fieldtype": "Small Text"
-  },
-  {
-   "fieldname": "context_section",
-   "label": "Farm and activity",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "mapped_area_section",
-   "label": "Worked area and GPS",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "resources_section",
-   "label": "Inputs and labour",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "daily_conditions_section",
-   "label": "Daily conditions and follow-up",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "review_section",
-   "label": "Supervisor review",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "block_label",
-   "label": "Block / Section",
-   "fieldtype": "Data"
-  },
-  {
-   "fieldname": "provisions",
-   "label": "Daily Provisions",
-   "fieldtype": "Table",
-   "options": "Reported Work Provision",
-   "description": "Food, fuel and similar daily provisions reported by the farmer. Stock-controlled items must also be entered under Inputs Used."
-  },
-  {
-   "fieldname": "progress_status",
-   "label": "Work Progress / Status",
-   "fieldtype": "Small Text"
-  },
-  {
-   "fieldname": "worked_map_image",
-   "label": "Worked Area Satellite Map",
-   "fieldtype": "Attach Image",
-   "read_only": 1,
-   "description": "Blue outline: full plot. Orange: reported worked portion. Imagery: Esri and licensors."
-  },
-  {
    "fieldname": "correction_of",
    "fieldtype": "Link",
    "label": "Correction Of",
    "options": "Reported Work",
    "read_only": 1,
    "description": "Returned report that this new report corrects."
+  },
+  {
+   "fieldname": "external_id",
+   "label": "Mobile ID",
+   "fieldtype": "Data",
+   "reqd": 1
   }
  ],
  "permissions": [

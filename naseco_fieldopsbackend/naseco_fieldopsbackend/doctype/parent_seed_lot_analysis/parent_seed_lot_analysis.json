@@ -9,6 +9,7 @@
   "parent_variety",
   "seed_category",
   "seed_class",
+  "seed_identity_column",
   "item_code",
   "batch_no",
   "finished_batch",
@@ -18,6 +19,7 @@
   "germination_percent",
   "thousand_kernel_weight_g",
   "test_date",
+  "test_result_column",
   "valid_until",
   "tested_by",
   "test_reference",
@@ -26,6 +28,7 @@
   "status",
   "approved_by",
   "approved_on",
+  "evidence_section",
   "attachment",
   "notes",
   "amended_from"
@@ -62,6 +65,11 @@
    "fieldtype": "Link",
    "label": "Seed Class",
    "options": "Seed Class"
+  },
+  {
+   "fieldname": "seed_identity_column",
+   "fieldtype": "Column Break",
+   "label": "Batch and Inventory"
   },
   {
    "fieldname": "item_code",
@@ -129,6 +137,11 @@
    "reqd": 1
   },
   {
+   "fieldname": "test_result_column",
+   "fieldtype": "Column Break",
+   "label": "Validity and Reference"
+  },
+  {
    "fieldname": "valid_until",
    "fieldtype": "Date",
    "label": "Valid Until"
@@ -152,7 +165,7 @@
   {
    "fieldname": "form_layout_17_section_break",
    "fieldtype": "Section Break",
-   "label": "Review"
+   "label": "Approval"
   },
   {
    "default": "Draft",
@@ -175,6 +188,11 @@
    "fieldtype": "Datetime",
    "label": "Approved On",
    "read_only": 1
+  },
+  {
+   "fieldname": "evidence_section",
+   "fieldtype": "Section Break",
+   "label": "Evidence and Notes"
   },
   {
    "fieldname": "attachment",

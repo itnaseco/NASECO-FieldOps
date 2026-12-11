@@ -6,16 +6,14 @@
  "track_changes": 1,
  "fields": [
   {
-   "fieldname": "form_layout_0_section_break",
-   "fieldtype": "Section Break",
-   "label": "Assignment and Purpose"
+   "fieldname": "trip_tab",
+   "fieldtype": "Tab Break",
+   "label": "Trip"
   },
   {
-   "fieldname": "external_id",
-   "label": "External ID",
-   "fieldtype": "Data",
-   "unique": 1,
-   "reqd": 1
+   "fieldname": "form_layout_0_section_break",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
   },
   {
    "fieldname": "field_officer",
@@ -31,18 +29,35 @@
    "options": "Employee"
   },
   {
-   "fieldname": "purpose",
-   "label": "Purpose",
-   "fieldtype": "Small Text",
-   "reqd": 1
-  },
-  {
    "fieldname": "status",
    "label": "Status",
    "fieldtype": "Select",
    "options": "Planned\nIn Progress\nCompleted\nCancelled",
    "default": "Planned",
    "reqd": 1
+  },
+  {
+   "fieldname": "trip_purpose_column",
+   "fieldtype": "Column Break",
+   "label": "Purpose"
+  },
+  {
+   "fieldname": "purpose",
+   "label": "Purpose",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "external_id",
+   "label": "External ID",
+   "fieldtype": "Data",
+   "unique": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "route_tab",
+   "fieldtype": "Tab Break",
+   "label": "Route and Distance"
   },
   {
    "fieldname": "form_layout_6_section_break",
@@ -70,6 +85,11 @@
    "fieldtype": "Data"
   },
   {
+   "fieldname": "transport_column",
+   "fieldtype": "Column Break",
+   "label": "Transport"
+  },
+  {
    "fieldname": "transport_method",
    "label": "Transport Method",
    "fieldtype": "Select",
@@ -84,7 +104,7 @@
   {
    "fieldname": "form_layout_13_section_break",
    "fieldtype": "Section Break",
-   "label": "Distance"
+   "label": "Odometer and Distance"
   },
   {
    "fieldname": "opening_odometer",
@@ -103,14 +123,14 @@
    "read_only": 1
   },
   {
-   "fieldname": "form_layout_17_section_break",
-   "fieldtype": "Section Break",
+   "fieldname": "trip_review_tab",
+   "fieldtype": "Tab Break",
    "label": "Manager Review"
   },
   {
-   "fieldname": "trip_summary",
-   "label": "Trip Summary",
-   "fieldtype": "Text"
+   "fieldname": "form_layout_17_section_break",
+   "fieldtype": "Section Break",
+   "label": "Review Status"
   },
   {
    "fieldname": "manager_review_status",
@@ -131,6 +151,16 @@
    "label": "Reviewed At",
    "fieldtype": "Datetime",
    "read_only": 1
+  },
+  {
+   "fieldname": "trip_review_notes_section",
+   "fieldtype": "Section Break",
+   "label": "Summary and Review Notes"
+  },
+  {
+   "fieldname": "trip_summary",
+   "label": "Trip Summary",
+   "fieldtype": "Text"
   },
   {
    "fieldname": "review_notes",
@@ -164,28 +194,34 @@
   }
  ],
  "field_order": [
+  "trip_tab",
   "form_layout_0_section_break",
-  "external_id",
   "field_officer",
   "employee",
-  "purpose",
   "status",
+  "trip_purpose_column",
+  "purpose",
+  "external_id",
+  "route_tab",
   "form_layout_6_section_break",
   "start_datetime",
   "end_datetime",
   "origin",
   "destination",
+  "transport_column",
   "transport_method",
   "vehicle",
   "form_layout_13_section_break",
   "opening_odometer",
   "closing_odometer",
   "calculated_distance_km",
+  "trip_review_tab",
   "form_layout_17_section_break",
-  "trip_summary",
   "manager_review_status",
   "reviewed_by",
   "reviewed_at",
+  "trip_review_notes_section",
+  "trip_summary",
   "review_notes"
  ]
 }

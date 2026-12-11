@@ -9,8 +9,10 @@
   "report_name",
   "report_number",
   "stage_name",
+  "report_identity_column",
   "template_version",
   "active",
+  "report_instructions_section",
   "instructions",
   "form_layout_7_section_break",
   "window_start_day",
@@ -52,6 +54,11 @@
    "reqd": 1
   },
   {
+   "fieldname": "report_identity_column",
+   "fieldtype": "Column Break",
+   "label": "Version and Status"
+  },
+  {
    "default": "1",
    "fieldname": "template_version",
    "fieldtype": "Int",
@@ -64,6 +71,11 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Active"
+  },
+  {
+   "fieldname": "report_instructions_section",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
   },
   {
    "fieldname": "instructions",
