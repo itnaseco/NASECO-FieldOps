@@ -20,6 +20,9 @@ def get_command_centre(plan=None, season=None):
 		"stages": _stage_progress(doc.season, doc.company),
 		"quality": _quality_summary(doc.season, doc.company),
 		"exposure": _exposure_by_region(doc.season, doc.company),
+		"reported_work": _reported_work_summary(doc.season, doc.company),
+		"input_summary": _input_summary(doc.season, doc.company),
+		"insights_url": _insights_url(),
 		"resources": [row.as_dict() for row in doc.resource_allocations if row.active],
 		"milestones": [row.as_dict() for row in doc.milestones],
 		"readiness": [row.as_dict() for row in doc.readiness_items],
@@ -161,3 +164,56 @@ def _exposure_by_region(season, company):
 		{"season": season, "company": company},
 		as_dict=True,
 	)
+
+
+def _reported_work_summary(season, company):
+	"""Count reports by supervisor decision, without treating unreviewed work as actuals."""
+	rows = frappe.db.sql(
+		"""
+		select work.review_status, count(*) report_count
+		from `tabReported Work` work
+		inner join `tabCrop Cycle` cycle on cycle.name = work.crop_cycle
+		where cycle.season = %(season)s and cycle.company = %(company)s
+		group by work.review_status
+		""",
+		{"season": season, "company": company},
+		as_dict=True,
+	)
+	return {row.review_status or "Reported": cint(row.report_count) for row in rows}
+
+
+def _input_summary(season, company):
+	"""Show quantities in their own UOM; never add kilograms to litres or services."""
+	return frappe.db.sql(
+		"""
+		select reconciliation.item, reconciliation.uom,
+			sum(coalesce(reconciliation.planned_qty, 0)) planned_qty,
+			sum(coalesce(reconciliation.issued_qty, 0)) issued_qty,
+			sum(coalesce(reconciliation.reported_qty, 0)) reported_qty,
+			sum(coalesce(reconciliation.verified_qty, 0)) verified_qty
+		from `tabCrop Cycle Input Reconciliation` reconciliation
+		inner join `tabCrop Cycle` cycle on cycle.name = reconciliation.parent
+		where reconciliation.parenttype = 'Crop Cycle'
+			and cycle.season = %(season)s and cycle.company = %(company)s
+		group by reconciliation.item, reconciliation.uom
+		order by reconciliation.item, reconciliation.uom
+		""",
+		{"season": season, "company": company},
+		as_dict=True,
+	)
+
+
+def _insights_url():
+	if "insights" not in frappe.get_installed_apps() or not frappe.has_permission("Insights Dashboard v3", "read"):
+		return None
+	dashboards = frappe.get_list(
+		"Insights Dashboard v3",
+		filters={"title": "NASECO Season Performance"},
+		fields=["name"],
+		limit=1,
+	)
+	if dashboards:
+		from urllib.parse import quote
+
+		return (frappe.conf.get("insights_path") or "/insights").rstrip("/") + "/dashboards/" + quote(dashboards[0].name, safe="")
+	return (frappe.conf.get("insights_path") or "/insights").rstrip("/") + "/dashboards"
