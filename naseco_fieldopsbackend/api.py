@@ -3086,7 +3086,7 @@ def get_modified_records(last_sync_timestamp=None, doctypes=None, doctype=None, 
 		default_doctypes = [
 			"Outgrower", "Farm Plot", "Crop Cycle", "Crop Cycle Stage",
 			"Field Visit", "Inspection", "Agronomy Report", "Field Corrective Action",
-			"Plot Crop Assignment", "Stage Activity",
+			"Plot Crop Assignment", "Stage Activity", "Reported Work",
 			"Stage Input Request", "Stage Input Dispatch",
 			"Attendance", "Leave Application", "Employee Advance", "Expense Claim"
 		]
@@ -3121,7 +3121,8 @@ def get_modified_records(last_sync_timestamp=None, doctypes=None, doctype=None, 
 					if not filters:
 						modified_records[doctype] = []
 						continue
-				elif last_sync:
+				elif last_sync and doctype != "Reported Work":
+					# Backfill review decisions missed by older mobile sync releases.
 					filters = [["modified", ">", last_sync]]
 				scope_names = _mobile_scope_names(doctype)
 				if scope_names is not None:
@@ -3303,6 +3304,7 @@ def get_sync_data(last_sync=None, officer_region=None, **kwargs):
 			"Field Corrective Action",
 			"Plot Crop Assignment",
 			"Stage Activity",
+			"Reported Work",
 			"Stage Input Request",
 			"Stage Input Dispatch",
 			"Crop Production Lot",
@@ -3338,11 +3340,10 @@ def get_sync_data(last_sync=None, officer_region=None, **kwargs):
 		]
 
 		data = {}
-		# These parent records define the context of assigned inspections. Return
-		# their complete scoped set on every sync so a newly assigned inspection
-		# cannot reference an older Outgrower/Farm Plot/Crop Cycle that the device
-		# has never downloaded.
-		assignment_context_doctypes = {"Outgrower", "Farm Plot", "Crop Cycle"}
+		# Return assignment context and Reported Work as complete scoped snapshots.
+		# Older mobile releases omitted Reported Work from pulls; applying only the
+		# incremental modified filter would never repair already accepted reviews.
+		assignment_context_doctypes = {"Outgrower", "Farm Plot", "Crop Cycle", "Reported Work"}
 
 		# Optional region filter for outgrowers and related plots
 		region_outgrowers = None
