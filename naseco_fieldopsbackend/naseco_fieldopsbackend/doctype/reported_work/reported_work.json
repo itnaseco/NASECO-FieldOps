@@ -292,17 +292,19 @@
   {
    "fieldname": "progress_status",
    "label": "Work Progress / Status",
-   "fieldtype": "Small Text"
+   "fieldtype": "Small Text",
+   "hidden": 1
   },
   {
    "fieldname": "follow_up_section",
    "fieldtype": "Section Break",
-   "label": "Incidents and Next Steps"
+   "label": "Next Steps"
   },
   {
    "fieldname": "incident_notes",
    "label": "Incident / Accident",
-   "fieldtype": "Small Text"
+   "fieldtype": "Small Text",
+   "hidden": 1
   },
   {
    "fieldname": "next_day_plan",
