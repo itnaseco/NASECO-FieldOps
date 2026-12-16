@@ -1,2 +1,15 @@
 __pycache__/
 *.pyc
+
+# Local design, architecture, and agent skill material.
+.agents/
+.claude/skills/
+skills-lock.json
+docs/architecture/
+docs/drawio/
+*.drawio
+architecture/
+design/
+IMPLEMENTATION_GUIDE.md
+IMPLEMENTATION_SUMMARY.md
+docs/executive_fieldops_process_overview.md
