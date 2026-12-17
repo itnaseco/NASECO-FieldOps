@@ -104,21 +104,26 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				d.activities, [3]
 			);
 			root.append(
-				"<p>Plan and posted issues cover the full stage. Usage follows the filters. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
+				"<p>Plan and posted issues cover the full stage. Labour and provisions include accepted and pending work within the filters. Rate is the amount per unit of reported quantity. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
 			);
 			table(
 				"Stage inputs",
-				"Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
+				"Cycle|Stage|Item name|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
 				d.inputs, sameUnit(d.inputs, 3) ? [4, 5, 6, 7, 8, 9, 10] : []
 			);
 			for (const kind of ["Labour", "Provision"]) {
 				const resources = d.resources.filter((x) => x[0] === kind);
 				table(
 					kind === "Labour" ? kind : "Provisions",
-					"Item|Unit|Cost bearer|Status|Quantity|Amount" +
+					"Item name|Unit|Quantity|Rate|Amount" +
 						(kind === "Labour" ? "|Worker attendances" : ""),
-					resources.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7))),
-					sameUnit(resources, 2) ? [4, 5, 6] : [5, 6]
+					resources.map(([, item, unit, quantity, amount, workers]) => {
+						const rate = quantity ? amount / quantity : null;
+						const row = [item, unit, quantity, rate, amount];
+						if (kind === "Labour") row.push(workers);
+						return row;
+					}),
+					sameUnit(resources, 2) ? [2, 4, 5] : [4, 5]
 				);
 			}
 			try {
