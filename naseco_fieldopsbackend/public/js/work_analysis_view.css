@@ -66,3 +66,5 @@
 		break-inside: avoid;
 	}
 }
+
+.wa .wa-total td { font-weight: 600; background: var(--subtle-fg); }

@@ -6,7 +6,6 @@ frappe.pages["work-analysis"].on_page_load = function (wrapper) {
 	});
 	const api = "naseco_fieldopsbackend.naseco_fieldopsbackend.page.work_analysis.work_analysis.";
 	const root = $('<div class="wa"></div>').appendTo($(wrapper).find(".layout-main-section"));
-	const summary = $("<div class='wa-filter-summary'>").insertBefore(root);
 	const ready = frappe
 		.require([
 			"/assets/naseco_fieldopsbackend/js/work_analysis_view.js",
@@ -87,7 +86,7 @@ frappe.pages["work-analysis"].on_page_load = function (wrapper) {
 	page.add_inner_button(__("Reset"), () => open({}));
 	page.add_inner_button(__("Print / PDF"), () => {
 		if (!displayed) return frappe.msgprint(__("Run the report first."));
-		return view.print(summary.text());
+		return view.print(fields.filter(([k]) => displayed[k]).map(([k, label]) => label + " " + displayed[k]).join(" / "));
 	});
 	page.add_inner_button(__("Excel"), () => {
 		if (!displayed) return frappe.msgprint(__("Run the report first."));
@@ -119,12 +118,6 @@ frappe.pages["work-analysis"].on_page_load = function (wrapper) {
 		const f = filters();
 		await ready;
 		if (id !== request) return;
-		summary.text(
-			fields
-				.filter(([k]) => f[k])
-				.map(([k, label]) => label + " " + f[k])
-				.join(" ? ")
-		);
 		await view.run(f);
 	}
 };
