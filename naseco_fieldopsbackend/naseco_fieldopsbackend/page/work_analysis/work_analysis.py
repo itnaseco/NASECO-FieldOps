@@ -125,6 +125,16 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
     groups, usage, stock = defaultdict(list), defaultdict(lambda: [0., 0., 0.]), defaultdict(lambda: [0., 0., 0., 0., 0.])
     coverage, stage_area = defaultdict(list), defaultdict(list)
     overlaps, invalid = [], []
+    # Resolve only linked items from the selected records. Keep codes as aggregation keys.
+    codes = {line.item or line.service_item for r in rows for _, _, line in resources[r.name]}
+    codes.update(p.item_code for p in plans)
+    codes.update(d.item_code for d in issues or [])
+    names = dict(frappe.get_all("Item", filters={"name": ["in", list(codes - {None, ""})]},
+                                fields=["name", "item_name"], as_list=True)) if any(codes) else {}
+
+    def item_label(code):
+        return names.get(code) or code
+
     replaced = {r.correction_of for r in rows if r.correction_of}
     for r in rows:
         r.plot_label = plots[r.plot]
@@ -140,7 +150,7 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
         boundary = boundaries.get(r.plot)
         if poly is None or boundary is None:
             invalid.append(r.name)
-        r.resources = [f"{kind}: {item} {flt(line.quantity_used or line.person_days or line.quantity):g} {line.uom or 'person-days'}" for kind, item, line in resources[r.name]]
+        r.resources = [f"{kind}: {item_label(item)} {flt(line.quantity_used or line.person_days or line.quantity):g} {line.uom or 'person-days'}" for kind, item, line in resources[r.name]]
         if r.name in replaced or r.review_status not in ("Accepted", "Reported"):
             continue
         accepted = r.review_status == "Accepted"
@@ -156,7 +166,7 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
             if kind == "Input":
                 stock[(*key, item, line.uom)][3 if accepted else 4] += flt(line.quantity_used)
             else:
-                total = usage[(kind, item, line.uom or "person-days", line.cost_bearer, r.review_status)]
+                total = usage[(kind, item, line.uom or ("person-days" if kind == "Labour" else ""))]
                 total[0] += flt(line.person_days if kind == "Labour" else line.quantity)
                 total[1] += flt(line.amount)
                 total[2] += flt(line.headcount)
@@ -187,12 +197,12 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
     areas = {key: _hectares(unary_union(parts)) for key, parts in stage_area.items()}
     for (cycle, stage, item, unit), (plan, rate, issued, used, pending) in stock.items():
         expected = rate * areas.get((cycle, stage), 0) if rate else None
-        inputs.append([cycle, stage, item, unit, plan, issued if issues is not None else None,
+        inputs.append([cycle, stage, item_label(item), unit, plan, issued if issues is not None else None,
                        used, pending, issued-used if issues is not None else None, expected,
                        used-expected if expected is not None else None])
     result = dict(rows=rows, plots={k: mapping(v) for k,v in boundaries.items()}, overlaps=overlaps,
                 invalid=invalid, activities=activities, inputs=inputs,
-                resources=[[*key, *values] for key, values in usage.items()],
+                resources=[[kind, item_label(item), unit, *values] for (kind, item, unit), values in usage.items()],
                 full=sum(map(_hectares, boundaries.values())),
                 worked=sum(_hectares(unary_union(parts)) for parts in coverage.values()))
 
@@ -211,9 +221,12 @@ def export_excel(filters):
               ["Excluded from area calculations", ", ".join(data["invalid"])]]
     for key, headers in [
         ("activities", "Cycle|Stage|Activity|Gross ha|Unique ha|Remaining ha|Coverage %"),
-        ("inputs", "Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance"),
-        ("resources", "Type|Item|Unit|Cost bearer|Status|Quantity|Amount|Worker attendances")]:
+        ("inputs", "Cycle|Stage|Item name|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance")]:
         output.extend([[], headers.split("|"), *data[key]])
+    output.extend([[], ["Type", "Item name", "Unit", "Quantity", "Rate", "Amount", "Worker attendances"]])
+    for kind, item, unit, quantity, amount, workers in data["resources"]:
+        rate = amount / quantity if quantity else None
+        output.append([kind, item, unit, quantity, rate, amount, workers if kind == "Labour" else None])
     output.extend([[], ["Report", "Work date", "Plot", "Cycle", "Stage", "Activity", "Status", "Mapped ha"]])
     for r in data["rows"]:
         output.append([r.name, str(r.work_date), r.plot_label, r.crop_cycle, r.stage_label,
