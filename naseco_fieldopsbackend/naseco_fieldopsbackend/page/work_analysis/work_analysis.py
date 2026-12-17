@@ -228,10 +228,10 @@ def export_excel(filters):
         ("activities", "Cycle|Stage|Activity|Gross ha|Unique ha|Remaining ha|Coverage %"),
         ("inputs", "Cycle|Stage|Item name|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance")]:
         output.extend([[], headers.split("|"), *data[key]])
-    output.extend([[], ["Type", "Item name", "Unit", "Quantity", "Rate", "Amount", "Worker attendances"]])
+    output.extend([[], ["Type", "Item name", "Unit", "Rate", "Quantity", "Amount", "Worker attendances"]])
     for kind, item, unit, quantity, amount, workers in data["resources"]:
         rate = amount / quantity if quantity else None
-        output.append([kind, item, unit, quantity, rate, amount, workers if kind == "Labour" else None])
+        output.append([kind, item, unit, rate, quantity, amount, workers if kind == "Labour" else None])
     output.extend([[], ["Report", "Work date", "Plot", "Cycle", "Stage", "Activity", "Status", "Mapped ha"]])
     for r in data["rows"]:
         output.append([r.name, str(r.work_date), r.plot_label, r.crop_cycle, r.stage_label,
