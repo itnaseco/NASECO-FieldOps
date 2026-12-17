@@ -133,7 +133,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			).appendTo(root);
 			showCoverage(d);
 			root.append(
-				"<p>Plan and posted issues cover the full stage. Labour and provisions include accepted and pending work within the filters. Rate is the amount per unit of reported quantity. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
+				"<p class='wa-resource-note'>Plan and posted issues cover the full stage. Labour and provisions include accepted and pending work within the filters. Rate is the amount per unit of reported quantity. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
 			);
 			table(
 				"Stage inputs",
@@ -144,15 +144,15 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				const resources = d.resources.filter((x) => x[0] === kind);
 				table(
 					kind === "Labour" ? kind : "Provisions",
-					"Item name|Unit|Quantity|Rate|Amount" +
+					"Item name|Unit|Rate|Quantity|Amount" +
 						(kind === "Labour" ? "|Worker attendances" : ""),
 					resources.map(([, item, unit, quantity, amount, workers]) => {
 						const rate = quantity ? amount / quantity : null;
-						const row = [item, unit, quantity, rate, amount];
+						const row = [item, unit, rate, quantity, amount];
 						if (kind === "Labour") row.push(workers);
 						return row;
 					}),
-					sameUnit(resources, 2) ? [2, 4, 5] : [4, 5]
+					sameUnit(resources, 2) ? [3, 4, 5] : [4, 5]
 				);
 			}
 			try {

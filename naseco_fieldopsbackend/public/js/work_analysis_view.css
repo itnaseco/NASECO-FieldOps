@@ -11,6 +11,11 @@
 .wa p {
 	color: var(--text-muted);
 }
+.wa .wa-resource-note {
+	margin: 0 0 16px;
+	padding-inline: 17px;
+	line-height: 1.5;
+}
 .wa-scroll {
 	overflow: auto;
 }
