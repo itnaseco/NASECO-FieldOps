@@ -68,3 +68,35 @@
 }
 
 .wa .wa-total td { font-weight: 600; background: var(--subtle-fg); }
+
+.wa .wa-activity {
+	break-inside: avoid;
+	padding: 12px 0;
+}
+.wa .wa-activity + .wa-activity {
+	border-top: 1px solid var(--border-color);
+}
+.wa .wa-heading {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	overflow-wrap: anywhere;
+}
+.wa .wa-heading > :last-child {
+	flex-shrink: 0;
+}
+.wa .wa-activity small {
+	color: var(--text-muted);
+	font-size: 12px;
+}
+.wa .wa-track {
+	height: 10px;
+	background: var(--subtle-fg);
+	border-radius: 6px;
+	overflow: hidden;
+	margin: 8px 0 4px;
+}
+.wa .wa-track > div {
+	height: 100%;
+	background: #087661;
+}
