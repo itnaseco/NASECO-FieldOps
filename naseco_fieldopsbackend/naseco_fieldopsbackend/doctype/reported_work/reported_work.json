@@ -375,6 +375,7 @@
   {
    "role": "System Manager",
    "read": 1,
+   "print": 1,
    "write": 1,
    "create": 1,
    "delete": 1
@@ -382,12 +383,14 @@
   {
    "role": "Outgrower Manager",
    "read": 1,
+   "print": 1,
    "write": 1,
    "create": 1
   },
   {
    "role": "Outgrower Supervisor",
    "read": 1,
+   "print": 1,
    "write": 1
   }
  ],
