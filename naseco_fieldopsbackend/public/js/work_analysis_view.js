@@ -33,7 +33,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			map = null;
 		},
 	};
-	function table(title, heads, rows, totals, links = false) {
+	function table(title, heads, rows, links = false) {
 		const section = $("<section>").appendTo(root);
 		$("<h4>").text(title).appendTo(section);
 		if (!rows.length) {
@@ -52,12 +52,11 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				"</tr></thead>"
 		);
 		const body = $("<tbody>").appendTo(grid);
-		for (const row of [...rows, ...totals]) {
-			const total = totals.includes(row);
-			const tr = $("<tr>").toggleClass("wa-total", total).appendTo(body);
+		for (const row of rows) {
+			const tr = $("<tr>").appendTo(body);
 			row.forEach((v, i) => {
 				const cell = $("<td>").appendTo(tr);
-				if (links && !i && !total)
+				if (links && !i)
 					$("<a>")
 						.attr("href", frappe.utils.get_form_link("Reported Work", v))
 						.on("click", () => onNavigate())
@@ -98,8 +97,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Activity coverage · accepted",
 				"Cycle|Stage|Activity reference|Gross ha|Unique ha|Remaining ha|Coverage %",
-				d.activities,
-				d.totals.activities
+				d.activities
 			);
 			root.append(
 				"<p>Plan and posted issues cover the full stage. Usage follows the filters. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
@@ -107,19 +105,16 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Stage inputs",
 				"Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
-				d.inputs,
-				d.totals.inputs
+				d.inputs
 			);
 			for (const kind of ["Labour", "Provision"])
 				table(
 					kind === "Labour" ? kind : "Provisions",
 					"Item|Unit|Cost bearer|Status|Quantity|Amount" +
 						(kind === "Labour" ? "|Worker attendances" : ""),
-					...[d.resources, d.totals.resources].map((list) =>
-						list
-							.filter((x) => x[0] === kind)
-							.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7)))
-					)
+					d.resources
+						.filter((x) => x[0] === kind)
+						.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7)))
 				);
 			table(
 				"Work register",
@@ -135,7 +130,6 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					r.review_status,
 					r.mapped_area_ha,
 				]),
-				d.totals.register,
 				true
 			);
 			try {
@@ -147,7 +141,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				if (id === request) draw(panel, d, window.L);
 			} catch (e) {
 				panel.append(
-					"<p>Map unavailable. The register and totals are still available.</p>"
+					"<p>Map unavailable. The register and resource tables are still available.</p>"
 				);
 				console.error(e);
 			}
@@ -190,8 +184,8 @@ naseco_fieldopsbackend.workAnalysisView = function (
  .leaflet-control-container{display:none}
  table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:8.5pt;margin-bottom:12px}
  th,td{border:1px solid #adc3be;padding:5px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
- th,.wa-total{background:#e1f1ed;font-weight:bold}thead{display:table-header-group}
- tr{break-inside:avoid}tr:not(.wa-total):has(+.wa-total){break-after:avoid}
+ th{background:#e1f1ed;font-weight:bold}thead{display:table-header-group}
+ tr{break-inside:avoid}
  a{color:inherit;text-decoration:none}
  `;
 			doc.head.appendChild(style);
