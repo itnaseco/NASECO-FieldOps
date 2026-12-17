@@ -190,11 +190,41 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
         inputs.append([cycle, stage, item, unit, plan, issued if issues is not None else None,
                        used, pending, issued-used if issues is not None else None, expected,
                        used-expected if expected is not None else None])
-    return dict(rows=rows, plots={k: mapping(v) for k,v in boundaries.items()}, overlaps=overlaps,
+    result = dict(rows=rows, plots={k: mapping(v) for k,v in boundaries.items()}, overlaps=overlaps,
                 invalid=invalid, activities=activities, inputs=inputs,
                 resources=[[*key, *values] for key, values in usage.items()],
                 full=sum(map(_hectares, boundaries.values())),
                 worked=sum(_hectares(unary_union(parts)) for parts in coverage.values()))
+
+
+    result["totals"] = report_totals(result)
+    return result
+
+
+def report_totals(data):
+    def grouped(rows, indexes, columns):
+        groups = defaultdict(list)
+        for row in rows:
+            groups[tuple(row[i] for i in indexes)].append(row)
+        for key, group in groups.items():
+            # A missing expected quantity must not turn into a zero variance.
+            yield key, [sum(row[i] for row in group) if all(row[i] is not None for row in group)
+                        else None for i in columns]
+
+    totals = {"activities": [], "inputs": [], "resources": [], "register": []}
+    if data["activities"]:
+        gross = sum(row[3] for row in data["activities"])
+        totals["activities"].append(["Total gross work (ha)", "", "", gross, None, None, None])
+    for (unit,), amounts in grouped(data["inputs"], [3], range(4, 11)):
+        totals["inputs"].append(["Total", "", "", unit, *amounts])
+    for (kind, unit, status), amounts in grouped(data["resources"], [0, 2, 4], [5, 6, 7]):
+        if kind != "Labour":
+            amounts[-1] = None
+        totals["resources"].append([kind, "Total", unit, "All selected", status, *amounts])
+    register = [[r.review_status, r.mapped_area_ha] for r in data["rows"]]
+    for (status,), amounts in grouped(register, [0], [1]):
+        totals["register"].append(["Gross total", "", "", "", "", "", "", status, *amounts])
+    return totals
 
 
 @frappe.whitelist()
@@ -210,10 +240,11 @@ def export_excel(filters):
         ("activities", "Cycle|Stage|Activity|Gross ha|Unique ha|Remaining ha|Coverage %"),
         ("inputs", "Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance"),
         ("resources", "Type|Item|Unit|Cost bearer|Status|Quantity|Amount|Worker attendances")]:
-        output.extend([[], headers.split("|"), *data[key]])
+        output.extend([[], headers.split("|"), *data[key], *data["totals"][key]])
     output.extend([[], ["Report", "Work date", "Plot", "Cycle", "Stage", "Activity", "Status", "Mapped ha"]])
     for r in data["rows"]:
         output.append([r.name, str(r.work_date), r.plot_label, r.crop_cycle, r.stage_label,
                        r.activity, r.review_status, r.mapped_area_ha])
+    output.extend(data["totals"]["register"])
     return build_xlsx_response([[("'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@")) else v)
                                  for v in row] for row in output], "Work Analysis")

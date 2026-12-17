@@ -85,7 +85,10 @@ frappe.pages["work-analysis"].on_page_load = function (wrapper) {
 		Object.fromEntries(fields.filter(([k]) => read(k)).map(([k]) => [k, read(k)]));
 	page.set_primary_action(__("Run report"), run, "refresh");
 	page.add_inner_button(__("Reset"), () => open({}));
-	page.add_inner_button(__("Print / PDF"), () => window.print());
+	page.add_inner_button(__("Print / PDF"), () => {
+		if (!displayed) return frappe.msgprint(__("Run the report first."));
+		return view.print(summary.text());
+	});
 	page.add_inner_button(__("Excel"), () => {
 		if (!displayed) return frappe.msgprint(__("Run the report first."));
 		open_url_post("/api/method/" + api + "export_excel", {

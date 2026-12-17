@@ -4,7 +4,9 @@ naseco_fieldopsbackend.workAnalysisView = function (
 	onLoaded = () => {},
 	onNavigate = () => {}
 ) {
-	let map,
+	let snapshot,
+		printing = false,
+		map,
 		timer,
 		request = 0;
 	const api = "naseco_fieldopsbackend.naseco_fieldopsbackend.page.work_analysis.work_analysis.";
@@ -22,6 +24,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 
 	return {
 		run,
+		print: printReport,
 		resize: () => map?.invalidateSize(),
 		destroy() {
 			request++;
@@ -30,7 +33,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			map = null;
 		},
 	};
-	function table(title, heads, rows, links = false) {
+	function table(title, heads, rows, totals, links = false) {
 		const section = $("<section>").appendTo(root);
 		$("<h4>").text(title).appendTo(section);
 		if (!rows.length) {
@@ -49,11 +52,12 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				"</tr></thead>"
 		);
 		const body = $("<tbody>").appendTo(grid);
-		for (const row of rows) {
-			const tr = $("<tr>").appendTo(body);
+		for (const row of [...rows, ...totals]) {
+			const total = totals.includes(row);
+			const tr = $("<tr>").toggleClass("wa-total", total).appendTo(body);
 			row.forEach((v, i) => {
 				const cell = $("<td>").appendTo(tr);
-				if (links && !i)
+				if (links && !i && !total)
 					$("<a>")
 						.attr("href", frappe.utils.get_form_link("Reported Work", v))
 						.on("click", () => onNavigate())
@@ -64,6 +68,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 		}
 	}
 	async function run(f) {
+		snapshot = null;
 		const id = ++request;
 
 		clearInterval(timer);
@@ -77,6 +82,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				root.text("No accessible work reports match these filters.");
 				return;
 			}
+			snapshot = d;
 			onLoaded(f);
 			root.empty();
 			if (d.invalid.length)
@@ -92,7 +98,8 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Activity coverage · accepted",
 				"Cycle|Stage|Activity reference|Gross ha|Unique ha|Remaining ha|Coverage %",
-				d.activities
+				d.activities,
+				d.totals.activities
 			);
 			root.append(
 				"<p>Plan and posted issues cover the full stage. Usage follows the filters. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
@@ -100,13 +107,19 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Stage inputs",
 				"Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
-				d.inputs
+				d.inputs,
+				d.totals.inputs
 			);
 			for (const kind of ["Labour", "Provision"])
 				table(
 					kind === "Labour" ? kind : "Provisions",
-					"Item|Unit|Cost bearer|Status|Quantity|Amount|Worker attendances",
-					d.resources.filter((x) => x[0] === kind).map((x) => x.slice(1))
+					"Item|Unit|Cost bearer|Status|Quantity|Amount" +
+						(kind === "Labour" ? "|Worker attendances" : ""),
+					...[d.resources, d.totals.resources].map((list) =>
+						list
+							.filter((x) => x[0] === kind)
+							.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7)))
+					)
 				);
 			table(
 				"Work register",
@@ -122,6 +135,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					r.review_status,
 					r.mapped_area_ha,
 				]),
+				d.totals.register,
 				true
 			);
 			try {
@@ -141,6 +155,142 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			if (id === request)
 				root.text("Could not load this report. Check the filters and permissions.");
 			console.error(e);
+		}
+	}
+	async function printReport(summary) {
+		if (!snapshot || printing) return;
+		printing = true;
+		const data = snapshot;
+		const frame = document.createElement("iframe");
+		frame.style.cssText =
+			"position:fixed;left:-12000px;top:0;width:1000px;height:760px;border:0";
+		frame.title = "Work analysis print preview";
+		document.body.appendChild(frame);
+		const doc = frame.contentDocument;
+		let paperMap;
+		const cleanup = () => {
+			paperMap?.remove();
+			frame.remove();
+			printing = false;
+		};
+		try {
+			doc.title = "Work and Resource Analysis";
+			const style = doc.createElement("style");
+			style.textContent = `
+ @page{size:A4 landscape;margin:10mm}
+ *{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{margin:0;color:#152e2c;font:10pt Arial,sans-serif}
+ h1{font-size:16pt;margin:0 0 6px}h4{font-size:12pt;margin:12px 0 6px;break-after:avoid}
+ p{margin:5px 0;overflow-wrap:anywhere}
+ .wa-panel{break-after:page;break-inside:avoid}
+ .paper-map{position:relative;height:119mm;width:258mm;margin:auto;overflow:hidden;background:#eee}
+ .leaflet-pane,.leaflet-tile,.leaflet-zoom-box,.leaflet-pane>svg{position:absolute;top:0;left:0}
+ .leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:visible}
+ .leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}
+ .leaflet-control-container{display:none}
+ table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:8.5pt;margin-bottom:12px}
+ th,td{border:1px solid #adc3be;padding:5px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
+ th,.wa-total{background:#e1f1ed;font-weight:bold}thead{display:table-header-group}
+ tr{break-inside:avoid}tr:not(.wa-total):has(+.wa-total){break-after:avoid}
+ a{color:inherit;text-decoration:none}
+ `;
+			doc.head.appendChild(style);
+			const add = (parent, tag, text) => {
+				const el = doc.createElement(tag);
+				el.textContent = text;
+				parent.appendChild(el);
+				return el;
+			};
+			add(doc.body, "h1", "Work & Resource Analysis");
+			add(doc.body, "p", summary + " ? " + new Date().toLocaleDateString());
+			const copy = root[0].cloneNode(true);
+			doc.body.appendChild(copy);
+			const panel = copy.querySelector(".wa-panel");
+			panel.replaceChildren();
+			add(panel, "h4", "Worked portions ? all filtered dates");
+			const box = add(panel, "div", "");
+			box.className = "paper-map";
+			const L = window.L;
+			if (L?.map) {
+				let base;
+				map?.eachLayer((layer) => {
+					if (layer instanceof L.TileLayer) base = layer;
+				});
+				const street = base?._url?.includes("openstreetmap");
+				const source = street ? "? OpenStreetMap contributors" : "Esri World Imagery";
+				paperMap = L.map(box, {
+					zoomControl: false,
+					attributionControl: false,
+					zoomAnimation: false,
+					fadeAnimation: false,
+					markerZoomAnimation: false,
+					zoomSnap: 0.25,
+				});
+				const bounds = L.latLngBounds([]);
+				function shape(geo, color, fillOpacity) {
+					const layer = L.geoJSON(geo, {
+						interactive: false,
+						style: { color, weight: 2, fillOpacity },
+					}).addTo(paperMap);
+					bounds.extend(layer.getBounds());
+				}
+				for (const geo of Object.values(data.plots)) shape(geo, "#164ccc", 0);
+				for (const row of data.rows)
+					if (row.geometry)
+						shape(row.geometry, colors[row.review_status] || "#777", 0.38);
+				for (const geo of data.overlaps) shape(geo, "#913fd9", 0.55);
+				if (bounds.isValid()) {
+					paperMap.fitBounds(bounds, { padding: [18, 18], maxZoom: 23 });
+					const legend = add(panel, "p", "");
+					for (const [label, color] of Object.entries({
+						"Plot boundary": "#164ccc",
+						...colors,
+						"Repeated coverage": "#913fd9",
+					})) {
+						add(legend, "span", label).style.cssText =
+							"border-left:6px solid " +
+							color +
+							";padding-left:4px;margin-right:12px";
+					}
+					let failed = false;
+					const tiles = L.tileLayer(
+						base?._url ||
+							"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+						{ maxZoom: 23, maxNativeZoom: 19 }
+					);
+					await new Promise((resolve) => {
+						const timeout = setTimeout(() => {
+							failed = true;
+							resolve();
+						}, 12000);
+						tiles
+							.on("tileerror", () => (failed = true))
+							.once("load", () => {
+								clearTimeout(timeout);
+								resolve();
+							})
+							.addTo(paperMap);
+					});
+					add(
+						panel,
+						"p",
+						source + (failed ? " ? Some background tiles were unavailable." : "")
+					);
+				} else box.textContent = "No valid geometry available.";
+			} else box.textContent = "Map library unavailable.";
+			await Promise.allSettled(
+				Array.from(doc.images, (img) => (img.complete ? img.decode() : Promise.resolve()))
+			);
+			frame.contentWindow.addEventListener("afterprint", cleanup, { once: true });
+			frame.contentWindow.focus();
+			frame.contentWindow.print();
+			setTimeout(() => {
+				if (frame.isConnected) cleanup();
+			}, 120000);
+		} catch (error) {
+			cleanup();
+			console.error(error);
+			frappe.msgprint(__("Print preparation failed. Reload the report and try again."));
 		}
 	}
 	function draw(panel, d, L) {
