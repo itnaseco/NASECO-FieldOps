@@ -13,6 +13,12 @@ frappe.ui.form.on("Crop Cycle", {
 
 	refresh(frm) {
 		if (frm.is_new()) return;
+        if (frappe.user_roles.some(role => ['System Manager','Outgrower Manager','Outgrower Supervisor'].includes(role))) {
+            frm.add_custom_button(__('Work Analysis'), () => {
+            frappe.route_options = {crop_cycle: frm.doc.name, season: frm.doc.season};
+            frappe.set_route('work-analysis');
+        }, __('Navigate'));
+        }
 
 		frm.add_custom_button(__('Open Production Contract'), () => {
 			frappe.set_route('Form', 'Outgrower Production Contract', frm.doc.production_contract);
