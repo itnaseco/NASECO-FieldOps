@@ -66,9 +66,3 @@
 		break-inside: avoid;
 	}
 }
-
-.wa tr.wa-total td {
-	background: var(--subtle-fg);
-	font-weight: 600;
-	border-top: 2px solid var(--border-color);
-}
