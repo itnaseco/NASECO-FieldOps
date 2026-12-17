@@ -125,6 +125,7 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
     groups, usage, stock = defaultdict(list), defaultdict(lambda: [0., 0., 0.]), defaultdict(lambda: [0., 0., 0., 0., 0.])
     coverage, stage_area = defaultdict(list), defaultdict(list)
     overlaps, invalid = [], []
+    activity_names = {}
     # Resolve only linked items from the selected records. Keep codes as aggregation keys.
     codes = {line.item or line.service_item for r in rows for _, _, line in resources[r.name]}
     codes.update(p.item_code for p in plans)
@@ -140,7 +141,8 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
         r.plot_label = plots[r.plot]
         r.stage_label = stages.get(r.stage) or r.stage or "Unspecified"
         key = (r.crop_cycle, r.stage_label)
-        activity = (*key, f'{r.activity} ({r.stage_activity})' if r.stage_activity else r.activity, r.plot)
+        # Keep separate scheduled passes distinct even when their display titles match.
+        activity = (*key, r.stage_activity, None if r.stage_activity else r.activity, r.plot)
         raw = r.pop("worked_polygon")
         try:
             poly = _points(raw)
@@ -155,6 +157,7 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
             continue
         accepted = r.review_status == "Accepted"
         if accepted:
+            activity_names[activity] = r.activity or "Unnamed activity"
             parts = groups[activity]
             if poly is not None and boundary is not None:
                 piece = poly.intersection(boundary)
@@ -181,7 +184,9 @@ def summarize(rows, boundaries, plots, resources, stages, plans, issues, f):
         if key in selected_stages and not f.cost_bearer and (not f.item or d.item_code == f.item):
             stock[(*key, d.item_code, d.unit)][2] += flt(d.quantity_dispatched)
     activities = []
-    for (cycle, stage, activity, pid), parts in groups.items():
+    for activity_key, parts in groups.items():
+        cycle, stage, _, _, pid = activity_key
+        activity = activity_names[activity_key]
         union = unary_union(parts)
         area = _hectares(union)
         full = _hectares(boundaries[pid]) if pid in boundaries else None

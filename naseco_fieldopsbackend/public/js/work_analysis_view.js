@@ -37,6 +37,39 @@ naseco_fieldopsbackend.workAnalysisView = function (
 		return Boolean(rows[0]?.[index]) && rows.every((row) => row[index] === rows[0][index]);
 	}
 
+	function showCoverage(data) {
+		const section = $("<section class='wa-coverage'>").appendTo(root);
+		$("<h4>").text(__("Accepted activity coverage")).appendTo(section);
+		if (!data.activities.length) {
+			$("<p>").text(__("No accepted work matches these filters.")).appendTo(section);
+			return;
+		}
+		const plots = new Map(data.rows.map((r) => [r.crop_cycle, r.plot_label || r.plot]));
+		for (const [cycle, stage, name, , worked, remaining, percent] of data.activities) {
+			const row = $("<div class='wa-activity'>").appendTo(section);
+			const heading = $("<div class='wa-heading'>").appendTo(row);
+			$("<strong>").text(name).appendTo(heading);
+			const context = [plots.get(cycle), stage, cycle].filter(Boolean).join(" · ");
+			$("<small>").text(context).appendTo(row);
+			if (!Number.isFinite(percent)) {
+				$("<span>").text(__("Coverage unavailable")).appendTo(heading);
+				continue;
+			}
+			const value = Math.min(100, Math.max(0, percent));
+			const label = value.toLocaleString(undefined, { maximumFractionDigits: 1 }) + "%";
+			$("<strong>").text(label).appendTo(heading);
+			const track = $("<div class='wa-track' role='progressbar'>")
+				.attr({ "aria-label": name + " / " + context, "aria-valuenow": value,
+					"aria-valuemin": 0, "aria-valuemax": 100 })
+				.appendTo(row);
+			$("<div>").css("width", value + "%").appendTo(track);
+			$("<small>").text(
+				fmt(worked) + " of " + fmt(worked + remaining) + " ha covered  |  " +
+				fmt(Math.max(0, remaining)) + " ha remaining"
+			).appendTo(row);
+		}
+	}
+
 	function table(title, heads, rows, sums) {
 		const section = $("<section>").appendTo(root);
 		$("<h4>").text(title).appendTo(section);
@@ -98,11 +131,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			const panel = $(
 				"<section class='wa-panel'><h4>Worked portions</h4></section>"
 			).appendTo(root);
-			table(
-				"Activity coverage · accepted",
-				"Cycle|Stage|Activity reference|Gross ha|Unique ha|Remaining ha|Coverage %",
-				d.activities, [3]
-			);
+			showCoverage(d);
 			root.append(
 				"<p>Plan and posted issues cover the full stage. Labour and provisions include accepted and pending work within the filters. Rate is the amount per unit of reported quantity. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
 			);
@@ -170,6 +199,10 @@ naseco_fieldopsbackend.workAnalysisView = function (
  body{margin:0;color:#152e2c;font:10pt Arial,sans-serif}
  h1{font-size:16pt;margin:0 0 6px}h4{font-size:12pt;margin:12px 0 6px;break-after:avoid}
  p{margin:5px 0;overflow-wrap:anywhere}
+ .wa-activity{break-inside:avoid;margin:10px 0}
+ .wa-heading{display:flex;justify-content:space-between;gap:12px}
+ .wa-track{height:8px;background:#e5ecea;margin:4px 0;border-radius:4px;overflow:hidden}
+ .wa-track>div{height:100%;background:#087661}
  .wa-panel{break-after:page;break-inside:avoid}
  .paper-map{position:relative;height:119mm;width:258mm;margin:auto;overflow:hidden;background:#eee}
  .leaflet-pane,.leaflet-tile,.leaflet-zoom-box,.leaflet-pane>svg{position:absolute;top:0;left:0}
