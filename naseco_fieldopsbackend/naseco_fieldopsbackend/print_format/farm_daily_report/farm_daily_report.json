@@ -1,0 +1,11 @@
+{
+ "doctype": "Print Format",
+ "name": "Farm Daily Report",
+ "module": "Naseco FieldOpsBackend",
+ "doc_type": "Reported Work",
+ "standard": "Yes",
+ "print_format_type": "Jinja",
+ "custom_format": 0,
+ "disabled": 0,
+ "modified": "2026-12-17 11:55:00.000000"
+}
