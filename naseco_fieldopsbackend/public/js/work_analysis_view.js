@@ -37,7 +37,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 		return Boolean(rows[0]?.[index]) && rows.every((row) => row[index] === rows[0][index]);
 	}
 
-	function table(title, heads, rows, sums, links = false) {
+	function table(title, heads, rows, sums) {
 		const section = $("<section>").appendTo(root);
 		$("<h4>").text(title).appendTo(section);
 		if (!rows.length) {
@@ -58,16 +58,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 		const body = $("<tbody>").appendTo(grid);
 		for (const row of rows) {
 			const tr = $("<tr>").appendTo(body);
-			row.forEach((v, i) => {
-				const cell = $("<td>").appendTo(tr);
-				if (links && !i)
-					$("<a>")
-						.attr("href", frappe.utils.get_form_link("Reported Work", v))
-						.on("click", () => onNavigate())
-						.text(v)
-						.appendTo(cell);
-				else cell.text(fmt(v));
-			});
+			row.forEach((v) => $("<td>").text(fmt(v)).appendTo(tr));
 		}
 		// A missing value is unknown. Never add quantities across unlike units.
 		if (!sums.some((i) => rows.every((row) => Number.isFinite(row[i])))) return;
@@ -130,22 +121,6 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					sameUnit(resources, 2) ? [4, 5, 6] : [5, 6]
 				);
 			}
-			table(
-				"Work register",
-				"Report|Date|Grower|Plot|Cycle|Stage|Activity|Status|Mapped ha",
-				d.rows.map((r) => [
-					r.name,
-					r.work_date,
-					r.outgrower,
-					r.plot_label,
-					r.crop_cycle,
-					r.stage_label,
-					r.activity,
-					r.review_status,
-					r.mapped_area_ha,
-				]),
-				[8], true
-			);
 			try {
 				if (!window.L?.map)
 					await Promise.all([
@@ -155,7 +130,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				if (id === request) draw(panel, d, window.L);
 			} catch (e) {
 				panel.append(
-					"<p>Map unavailable. The register and resource tables are still available.</p>"
+					"<p>Map unavailable. The analysis tables are still available.</p>"
 				);
 				console.error(e);
 			}
@@ -317,6 +292,10 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			19
 		);
 		map = L.map(box, { layers: [satellite], scrollWheelZoom: false }).setView([1, 32], 7);
+		map.on("popupopen", ({ popup }) => {
+			const link = popup.getElement()?.querySelector(".wa-open-report");
+			if (link) link.onclick = () => onNavigate();
+		});
 		const layers = {},
 			bounds = L.latLngBounds([]);
 		for (const label of ["Plot boundaries", ...Object.keys(colors), "Repeated coverage"])
@@ -345,7 +324,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 						]
 							.map(esc)
 							.join(" · ") +
-						"<br><a href='" +
+						"<br><a class='wa-open-report' href='" +
 						esc(frappe.utils.get_form_link("Reported Work", r.name)) +
 						"'>Open report</a>"
 				);

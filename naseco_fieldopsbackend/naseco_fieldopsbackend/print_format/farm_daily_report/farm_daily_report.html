@@ -1,0 +1,63 @@
+{% macro label(dt, key, field) -%}
+{{ ((frappe.db.get_value(dt, key, field) or key) if key else '-') | e }}
+{%- endmacro %}
+{% macro qty(v) -%}{{ frappe.format(v, {"fieldtype":"Float", "precision":4}) if v is not none else '-' }}{%- endmacro %}
+{% set plot = frappe.db.get_value("Farm Plot", doc.plot, "plot_name") if doc.plot else "" %}
+<style>
+.farm-day {font: 10pt/1.35 Arial,sans-serif; color:#152923}
+.farm-day table {border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 9px}
+.farm-day tr,.farm-day .sign {page-break-inside:avoid}
+.farm-day td,.farm-day th {border:1px solid #80938c;padding:5px!important;vertical-align:top;overflow-wrap:break-word;word-wrap:break-word}
+.farm-day th {background:#e7efeb!important;color:#163e34!important;font-size:9pt}
+.farm-day .num {text-align:right}
+.farm-day .title {font-size:16pt;text-align:center;font-weight:bold;text-transform:uppercase}
+.farm-day .ref {text-align:center;margin:3px 0 12px;word-wrap:break-word}
+.farm-day .map {text-align:center;vertical-align:middle;height:65mm}
+.farm-day .map img {max-width:100%;max-height:82mm}
+.farm-day .note {white-space:pre-wrap;min-height:12mm}
+.farm-day .sign td {height:17mm}
+.farm-day .caption {font-size:9pt;margin:5px 0}
+.farm-day thead {display:table-header-group}
+</style>
+<div class="farm-day">
+<div class="title">{{ (plot or doc.plot or 'Farm')|e }} &ndash; Daily Farm Report</div>
+<div class="ref">{{ doc.get_formatted("work_date") }} &middot; {{ doc.name|e }} &middot; {{ (doc.review_status or "Reported")|e }}</div>
+<table>
+<tr><th>Outgrower</th><th>Plot / block</th><th>Crop cycle</th><th>Stage</th></tr>
+<tr><td>{{ label("Outgrower",doc.outgrower,"full_name") }}</td><td>{{ doc.plot|e }}{% if doc.block_label %} / {{ doc.block_label|e }}{% endif %}</td><td>{{ doc.crop_cycle|e }}</td><td>{{ label("Crop Cycle Stage",doc.stage,"stage_name") }}</td></tr>
+</table>
+<table>
+<tr><th style="width:60%">Worked portion &middot; {{ qty(doc.mapped_area_ha) }} ha</th><th>Daily provisions</th></tr>
+<tr><td class="map">
+{% if doc.worked_map_image and doc.worked_map_image.startswith(('/files/', '/private/files/')) %}
+<img src="{{ doc.worked_map_image|e }}" alt="Worked portion on the farm plot">
+{% else %}No saved map image{% endif %}
+<div class="caption">{{ (doc.activity or doc.stage_activity or '-')|e }}</div>
+</td><td>
+<table><tr><th>Item</th><th>Quantity</th></tr>
+{% for r in doc.provisions %}<tr><td>{{ (r.provision_name or r.item or '-')|e }}</td><td>{{ qty(r.quantity) }} {{ (r.uom or '')|e }}</td></tr>{% endfor %}
+{% if doc.fuel_litres and not doc.provisions %}<tr><td>Fuel</td><td>{{ qty(doc.fuel_litres) }} L</td></tr>
+{% elif not doc.provisions %}<tr><td colspan="2">None recorded</td></tr>{% endif %}</table>
+<table><tr><th colspan="3">Labour deployment</th></tr>
+<tr><th>Role</th><th>Block</th><th>People</th></tr>
+{% for r in doc.labor_details %}<tr><td>{{ (r.labor_role or r.service_item or '-')|e }}</td><td>{{ (r.block_label or doc.block_label or '-')|e }}</td><td class="num">{{ r.headcount or 0 }}</td></tr>
+{% else %}<tr><td colspan="3">{{ doc.labor_count or 'None recorded' }}</td></tr>{% endfor %}</table>
+</td></tr></table>
+<table><thead><tr><th colspan="5">Key activity and inputs used</th></tr>
+<tr><th>Activity</th><th>Area (ha)</th><th>Input</th><th>Actual rate / ha</th><th>Total used</th></tr></thead>
+{% for r in doc.inputs_used or [none] %}<tr>
+<td>{{ (doc.activity or doc.stage_activity or '-')|e if loop.first else '' }}</td>
+<td class="num">{{ qty(doc.mapped_area_ha) if loop.first else '' }}</td>
+{% if r %}<td>{{ r.item|e }}</td><td class="num">{{ qty(r.actual_rate_per_ha) }} {{ (r.uom or '')|e }}</td><td class="num">{{ qty(r.quantity_used) }} {{ (r.uom or '')|e }}</td>
+{% else %}<td colspan="3">No inputs recorded</td>{% endif %}</tr>{% endfor %}
+</table>
+<table><tr><th>Next day planning</th><th>Weather observations</th></tr>
+<tr><td rowspan="3"><div class="note">{{ (doc.next_day_plan or '-')|e }}</div></td><td><div class="note">{{ (doc.weather_notes or '-')|e }}</div></td></tr>
+<tr><th>Rainfall (mm)</th></tr><tr><td>{{ qty(doc.rainfall_mm) }}</td></tr></table>
+{% for title, value in [('Field notes',doc.notes),('Review notes',doc.review_notes)] %}
+{% if value %}<div class="note"><b>{{ title }}</b> &ndash; {{ value|e }}</div>{% endif %}
+{% endfor %}
+<table class="sign"><tr><th>Compiled by</th><th>Approved by</th></tr>
+<tr><td>{{ label("User",doc.reported_by or doc.owner,"full_name") }}</td>
+<td>{% if doc.review_status == "Accepted" and doc.reviewed_by %}{{ label("User",doc.reviewed_by,"full_name") }}{% if doc.reviewed_on %}<br>{{ doc.get_formatted("reviewed_on") }}{% endif %}{% else %}&nbsp;{% endif %}</td></tr></table>
+</div>

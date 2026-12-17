@@ -4,6 +4,7 @@
  "module": "Naseco FieldOpsBackend",
  "autoname": "field:external_id",
  "istable": 0,
+ "default_print_format": "Farm Daily Report",
  "track_changes": 1,
  "field_order": [
   "work_tab",
