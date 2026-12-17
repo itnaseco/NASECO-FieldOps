@@ -33,7 +33,11 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			map = null;
 		},
 	};
-	function table(title, heads, rows, links = false) {
+	function sameUnit(rows, index) {
+		return Boolean(rows[0]?.[index]) && rows.every((row) => row[index] === rows[0][index]);
+	}
+
+	function table(title, heads, rows, sums, links = false) {
 		const section = $("<section>").appendTo(root);
 		$("<h4>").text(title).appendTo(section);
 		if (!rows.length) {
@@ -65,6 +69,15 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				else cell.text(fmt(v));
 			});
 		}
+		// A missing value is unknown. Never add quantities across unlike units.
+		if (!sums.some((i) => rows.every((row) => Number.isFinite(row[i])))) return;
+		const total = $("<tr class='wa-total'>").appendTo(body);
+		heads.split("|").forEach((_, i) => {
+			const cell = $("<td>").appendTo(total);
+			if (!i) return cell.text(__("Total"));
+			if (!sums.includes(i) || !rows.every((row) => Number.isFinite(row[i]))) return;
+			cell.text(fmt(rows.reduce((sum, row) => sum + row[i], 0)));
+		});
 	}
 	async function run(f) {
 		snapshot = null;
@@ -97,7 +110,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Activity coverage · accepted",
 				"Cycle|Stage|Activity reference|Gross ha|Unique ha|Remaining ha|Coverage %",
-				d.activities
+				d.activities, [3]
 			);
 			root.append(
 				"<p>Plan and posted issues cover the full stage. Usage follows the filters. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
@@ -105,17 +118,18 @@ naseco_fieldopsbackend.workAnalysisView = function (
 			table(
 				"Stage inputs",
 				"Cycle|Stage|Item|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
-				d.inputs
+				d.inputs, sameUnit(d.inputs, 3) ? [4, 5, 6, 7, 8, 9, 10] : []
 			);
-			for (const kind of ["Labour", "Provision"])
+			for (const kind of ["Labour", "Provision"]) {
+				const resources = d.resources.filter((x) => x[0] === kind);
 				table(
 					kind === "Labour" ? kind : "Provisions",
 					"Item|Unit|Cost bearer|Status|Quantity|Amount" +
 						(kind === "Labour" ? "|Worker attendances" : ""),
-					d.resources
-						.filter((x) => x[0] === kind)
-						.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7)))
+					resources.map((x) => (kind === "Labour" ? x.slice(1) : x.slice(1, 7))),
+					sameUnit(resources, 2) ? [4, 5, 6] : [5, 6]
 				);
+			}
 			table(
 				"Work register",
 				"Report|Date|Grower|Plot|Cycle|Stage|Activity|Status|Mapped ha",
@@ -130,7 +144,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					r.review_status,
 					r.mapped_area_ha,
 				]),
-				true
+				[8], true
 			);
 			try {
 				if (!window.L?.map)
@@ -184,7 +198,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
  .leaflet-control-container{display:none}
  table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:8.5pt;margin-bottom:12px}
  th,td{border:1px solid #adc3be;padding:5px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
- th{background:#e1f1ed;font-weight:bold}thead{display:table-header-group}
+ th,.wa-total{background:#e1f1ed;font-weight:bold}thead{display:table-header-group}
  tr{break-inside:avoid}
  a{color:inherit;text-decoration:none}
  `;
@@ -196,12 +210,12 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				return el;
 			};
 			add(doc.body, "h1", "Work & Resource Analysis");
-			add(doc.body, "p", summary + " ? " + new Date().toLocaleDateString());
+			add(doc.body, "p", summary + " - " + new Date().toLocaleDateString());
 			const copy = root[0].cloneNode(true);
 			doc.body.appendChild(copy);
 			const panel = copy.querySelector(".wa-panel");
 			panel.replaceChildren();
-			add(panel, "h4", "Worked portions ? all filtered dates");
+			add(panel, "h4", "Worked portions · all filtered dates");
 			const box = add(panel, "div", "");
 			box.className = "paper-map";
 			const L = window.L;
@@ -211,7 +225,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					if (layer instanceof L.TileLayer) base = layer;
 				});
 				const street = base?._url?.includes("openstreetmap");
-				const source = street ? "? OpenStreetMap contributors" : "Esri World Imagery";
+				const source = street ? "© OpenStreetMap contributors" : "Esri World Imagery";
 				paperMap = L.map(box, {
 					zoomControl: false,
 					attributionControl: false,
