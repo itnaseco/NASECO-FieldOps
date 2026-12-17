@@ -1,0 +1,20 @@
+{
+ "doctype": "Page",
+ "name": "work-analysis",
+ "page_name": "work-analysis",
+ "module": "Naseco FieldOpsBackend",
+ "title": "Work & Resource Analysis",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Outgrower Manager"
+  },
+  {
+   "role": "Outgrower Supervisor"
+  }
+ ]
+}

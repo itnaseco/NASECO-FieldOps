@@ -1,0 +1,80 @@
+.wa {
+	padding: 16px 0;
+}
+.wa section,
+.wa-metrics > div {
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	padding: 16px;
+	background: var(--card-bg);
+	margin-bottom: 16px;
+}
+.wa-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 12px;
+}
+.wa-metrics strong {
+	display: block;
+	font-size: 22px;
+	color: var(--text-color);
+}
+.wa-metrics > div,
+.wa p {
+	color: var(--text-muted);
+}
+.wa-scroll {
+	overflow: auto;
+}
+.wa td,
+.wa th {
+	white-space: nowrap;
+}
+.wa th {
+	background: var(--subtle-fg);
+}
+.wa-map {
+	height: clamp(350px, 55vh, 680px);
+	isolation: isolate;
+	border-radius: 8px;
+}
+.wa-controls {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-bottom: 14px;
+}
+.wa-controls input {
+	width: 150px;
+}
+.wa-panel:fullscreen {
+	background: var(--card-bg);
+	overflow: auto;
+}
+.wa-panel:fullscreen .wa-map {
+	height: 75vh;
+}
+@media print {
+	body:has(.wa:where(:not([hidden])))
+		.page-container[data-page-route="work-analysis"]
+		.page-head,
+	.wa-controls button,
+	.wa .leaflet-control-zoom {
+		display: none;
+	}
+	.wa-scroll {
+		overflow: visible;
+	}
+	.wa table {
+		font-size: 8pt;
+	}
+	.wa td,
+	.wa th {
+		white-space: normal;
+		padding: 3px;
+	}
+	.wa section {
+		break-inside: avoid;
+	}
+}

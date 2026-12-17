@@ -13,6 +13,12 @@ frappe.pages['season-command-centre'].on_page_load = function(wrapper) {
 		request: 0
 	};
 	frappe.route_options = null;
+        if (frappe.user_roles.some(role => ['System Manager','Outgrower Manager','Outgrower Supervisor'].includes(role))) {
+            page.add_inner_button(__('Work Analysis'), () => {
+                frappe.route_options = {season: state.season || state.activeSeason};
+                frappe.set_route('work-analysis');
+            });
+        }
 	page.add_field({
 		fieldname: 'season',
 		label: __('Season'),
@@ -41,6 +47,7 @@ function load_command_centre(state) {
 			root.attr('aria-busy', 'false');
 			const data = r.message || {};
 			state.plan = data.plan?.name || null;
+            state.activeSeason = data.plan?.season;
 			render_command_centre(state, data);
 		},
 		error() {
