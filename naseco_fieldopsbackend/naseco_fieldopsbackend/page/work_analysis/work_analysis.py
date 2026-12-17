@@ -42,11 +42,19 @@ def analyse(filters):
     f = frappe._dict(frappe.parse_json(filters))
     if any(not isinstance(v, str) for v in f.values()):
         frappe.throw("Use individual filter values.")
+    if f.stage_activity:
+        activity = frappe.get_doc("Stage Activity", f.stage_activity)
+        activity.check_permission("read")
+        if not activity.crop_cycle or not activity.stage:
+            frappe.throw("This activity needs a crop cycle and stage.")
+        if (f.crop_cycle and f.crop_cycle != activity.crop_cycle) or (f.stage and f.stage != activity.stage):
+            frappe.throw("The selected activity does not match the cycle or stage.")
+        f.crop_cycle, f.stage = activity.crop_cycle, activity.stage
     if not (f.season or f.crop_cycle or f.plot or (f.start and f.end)):
         frappe.throw("Choose a season, plot, crop cycle or date range.")
     if f.start and f.end and getdate(f.start) > getdate(f.end):
         frappe.throw("The end date must follow the start date.")
-    query = selected(f, "outgrower plot crop_cycle review_status stage")
+    query = selected(f, "outgrower plot crop_cycle review_status stage stage_activity")
     conditions = [[k, "=", v] for k, v in query.items()]
     for key, op in (("start", ">="), ("end", "<=")):
         if f.get(key):
@@ -197,7 +205,6 @@ def export_excel(filters):
     if not data:
         frappe.throw("No matching reports.")
     output = [["Work and resource analysis"], *[list(pair) for pair in frappe.parse_json(filters).items()],
-              ["Verified footprint (ha)", data["worked"]], ["Mapped plots (ha)", data["full"]],
               ["Excluded from area calculations", ", ".join(data["invalid"])]]
     for key, headers in [
         ("activities", "Cycle|Stage|Activity|Gross ha|Unique ha|Remaining ha|Coverage %"),
