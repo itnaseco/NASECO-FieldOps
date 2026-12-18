@@ -269,6 +269,8 @@ def ensure_fieldops_settings():
 
 def after_install():
 	configure_site()
+	from naseco_fieldopsbackend.resource_pricing import ensure_price_list
+	ensure_price_list()
 
 
 def after_sync():
@@ -286,6 +288,8 @@ def after_sync():
 def after_migrate():
 	"""Keep generated ERPNext integration artifacts aligned after upgrades."""
 	configure_site()
+	from naseco_fieldopsbackend.resource_pricing import ensure_price_list
+	ensure_price_list()
 	_update_season_statuses()
 	_ensure_agronomy_authoring_permission()
 	if frappe.db.has_column("Reported Work", "worked_map_image") and frappe.db.has_column("Crop Cycle", "other_provisions"):

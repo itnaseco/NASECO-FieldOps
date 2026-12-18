@@ -1033,6 +1033,11 @@ def populate_stock_entry_context(doc, method=None):
 				row.expense_account = recovery_account
 
 
+	if method == "before_submit":
+		from naseco_fieldopsbackend.resource_pricing import validate_field_issue
+		validate_field_issue(doc)
+
+
 def populate_purchase_receipt_context(doc, method=None):
 	if doc.custom_production_contract:
 		return

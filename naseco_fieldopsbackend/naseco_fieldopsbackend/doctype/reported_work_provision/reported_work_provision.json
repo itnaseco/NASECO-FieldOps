@@ -10,7 +10,8 @@
   "amount",
   "cost_bearer",
   "quantity",
-  "uom"
+  "uom",
+  "rate_source"
  ],
  "fields": [
   {
@@ -44,7 +45,8 @@
   {
    "fieldname": "rate",
    "label": "Estimated Unit Rate",
-   "fieldtype": "Currency"
+   "fieldtype": "Currency",
+   "read_only": 1
   },
   {
    "fieldname": "amount",
@@ -58,6 +60,13 @@
    "fieldtype": "Select",
    "options": "Farmer\nNASECO\nRecoverable from Farmer",
    "default": "Farmer"
+  },
+  {
+   "fieldname": "rate_source",
+   "label": "Item Price reference",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "permissions": []

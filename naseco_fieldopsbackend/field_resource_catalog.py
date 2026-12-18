@@ -2,7 +2,6 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
 
 
 LABOUR_GROUP = "FieldOps Labour Services"
@@ -24,17 +23,9 @@ def mobile_catalog():
     items = frappe.get_all("Item", filters={"item_group": ["in", [LABOUR_GROUP, PROVISION_GROUP]],
                             "disabled": 0},
         fields=["name", "item_name", "item_group", "stock_uom", "is_stock_item"])
-    codes = [item.name for item in items]
-    prices = {}
-    if codes:
-        for row in frappe.get_all("Item Price",
-                filters={"item_code": ["in", codes], "price_list": "Standard Buying"},
-                fields=["item_code", "uom", "price_list_rate"], order_by="modified desc"):
-            prices.setdefault((row.item_code, row.uom), flt(row.price_list_rate))
     return [{
         "name": item.name, "item_name": item.item_name, "item_group": item.item_group,
         "uom": item.stock_uom, "is_stock_item": bool(item.is_stock_item),
-        "default_rate": prices.get((item.name, item.stock_uom), 0),
     } for item in items]
 
 

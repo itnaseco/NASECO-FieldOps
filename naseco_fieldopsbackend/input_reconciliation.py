@@ -46,20 +46,10 @@ def refresh_crop_cycle_inputs(crop_cycle):
 
     # Only submitted stock movements count as issued. Draft dispatches are visible
     # on their source documents but must never be counted as physical stock.
-    dispatches = frappe.get_all(
-        "Stage Input Dispatch", filters={"crop_cycle": crop_cycle, "docstatus": ["!=", 2]},
-        fields=["stage", "item_code", "unit", "quantity_dispatched", "stock_entry"],
-    )
-    posted = {}
-    for dispatch in dispatches:
-        entry = dispatch.stock_entry
-        if not entry:
-            continue
-        if entry not in posted:
-            posted[entry] = frappe.db.get_value("Stock Entry", entry, "docstatus") == 1
-        if posted[entry] and dispatch.item_code:
-            key = (stage_names.get(dispatch.stage, ""), dispatch.item_code, dispatch.unit or "")
-            values[key]["issued"] += flt(dispatch.quantity_dispatched)
+    from naseco_fieldopsbackend.resource_pricing import cycle_issues
+    for dispatch in cycle_issues(crop_cycle):
+        key = (stage_names.get(dispatch.stage, ""), dispatch.item_code, dispatch.unit or "")
+        values[key]["issued"] += dispatch.quantity_dispatched
 
     reports = frappe.get_all(
         "Reported Work", filters={"crop_cycle": crop_cycle, "review_status": ["in", ["Reported", "Accepted"]]},
@@ -112,7 +102,7 @@ def refresh_crop_cycle_inputs(crop_cycle):
                                    "quantity": 0.0, "amount": 0.0, "cost_bearer": bearer}
             provisions[key]["quantity"] += flt(provision.quantity)
             provisions[key]["amount"] += amount
-            if item and frappe.db.get_value("Item", item, "is_stock_item"):
+            if bearer != "Farmer" and item and frappe.db.get_value("Item", item, "is_stock_item"):
                 stock_key = (stage_names.get(report.stage, ""), item, unit)
                 values[stock_key]["reported"] += flt(provision.quantity)
                 values[stock_key]["reported_cost"] += amount
@@ -143,13 +133,15 @@ def refresh_crop_cycle_inputs(crop_cycle):
                 resources[resource_key]["verified_cost"] += flt(labor.amount)
         for input_row in frappe.get_all(
             "Reported Work Input", filters={"parent": report.name},
-            fields=["item", "uom", "quantity_used"],
+            fields=["item", "uom", "quantity_used", "amount"],
         ):
             if not input_row.item:
                 continue
             key = (stage_names.get(report.stage, ""), input_row.item, input_row.uom or "")
+            values[key]["reported_cost"] += flt(input_row.amount)
             values[key]["reported"] += flt(input_row.quantity_used)
             if report.review_status == "Accepted":
+                values[key]["verified_cost"] += flt(input_row.amount)
                 values[key]["accepted"] += flt(input_row.quantity_used)
 
     frappe.db.delete("Crop Cycle Input Reconciliation", {"parent": crop_cycle})
@@ -198,7 +190,7 @@ def refresh_crop_cycle_inputs(crop_cycle):
             frappe.get_doc({
                 "doctype": "Reported Work Provision",
                 "parent": crop_cycle, "parenttype": "Crop Cycle", "parentfield": "other_provisions",
-                "idx": idx, **row,
+                "idx": idx, "rate": row["amount"] / row["quantity"] if row["quantity"] else 0, **row,
             }).insert(ignore_permissions=True)
 
     # Union avoids double-counting overlapping partial planting walks.

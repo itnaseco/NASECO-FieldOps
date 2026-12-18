@@ -71,9 +71,6 @@ class ReportedWork(Document):
                 from naseco_fieldopsbackend.uom import get_item_uom_conversion
                 get_item_uom_conversion(provision.item, provision.uom)
                 provision.provision_name = item.item_name
-            if flt(provision.rate) < 0:
-                frappe.throw(_("Provision rate cannot be negative."))
-            provision.amount = round(flt(provision.quantity) * flt(provision.rate), 2)
             provision.cost_bearer = provision.cost_bearer or "Farmer"
         self.labor_count = 0
         for labor in self.labor_details or []:
@@ -83,11 +80,10 @@ class ReportedWork(Document):
                 item = validate_resource_item(labor.service_item, LABOUR_GROUP, stock_required=False)
                 labor.labor_role = item.item_name
             days = flt(labor.days_worked) if labor.days_worked is not None else 1
-            if days <= 0 or days > 1 or flt(labor.rate_per_person_day) < 0:
-                frappe.throw(_("Daily labour requires a day fraction above zero and at most one, and a non-negative rate."))
+            if days <= 0 or days > 1:
+                frappe.throw(_("Daily labour requires a day fraction above zero and at most one."))
             labor.days_worked = days
             labor.person_days = round(int(labor.headcount) * days, 3)
-            labor.amount = round(labor.person_days * flt(labor.rate_per_person_day), 2)
             labor.cost_bearer = labor.cost_bearer or "Farmer"
             self.labor_count += int(labor.headcount)
         polygon = _points(self.worked_polygon)
@@ -106,8 +102,10 @@ class ReportedWork(Document):
             frappe.throw(_("Worked area must be greater than zero."))
         stage_name = frappe.db.get_value("Crop Cycle Stage", self.stage, "stage_name") if self.stage else None
         prior_names = frappe.get_all("Reported Work", filters={
-            "crop_cycle": self.crop_cycle, "review_status": ["!=", "Rejected"],
+            "crop_cycle": self.crop_cycle, "stage": self.stage, "review_status": ["in", ["Reported", "Accepted"]],
             "name": ["!=", self.name or ""]}, pluck="name")
+        from naseco_fieldopsbackend.resource_pricing import cycle_issues
+        issues = cycle_issues(self.crop_cycle) if self.inputs_used else []
         seen_items = set()
         for row in self.inputs_used or []:
             if flt(row.quantity_used) <= 0:
@@ -124,15 +122,14 @@ class ReportedWork(Document):
                 frappe.throw(_("Explain why input {0} is outside this stage's input plan.").format(row.item))
             row.planned_rate_per_ha = sum(flt(p.quantity_per_hectare) for p in planned)
             row.planned_qty = sum(flt(p.planned_qty) for p in planned)
-            dispatches = frappe.get_all("Stage Input Dispatch", filters={
-                "crop_cycle": self.crop_cycle, "item_code": row.item, "unit": row.uom,
-                "workflow_status": "Stock Posted"},
-                fields=["quantity", "quantity_dispatched"])
-            row.dispatched_qty = sum(flt(d.quantity_dispatched or d.quantity) for d in dispatches)
+            from naseco_fieldopsbackend.uom import get_item_uom_conversion
+            factor = get_item_uom_conversion(row.item, row.uom).conversion_factor
+            row.dispatched_qty = sum(d.stock_qty for d in issues
+                                     if d.item_code == row.item and d.stage == self.stage) / factor
             earlier = frappe.get_all("Reported Work Input", filters={
-                "parent": ["in", prior_names], "item": row.item, "uom": row.uom},
-                fields=["quantity_used"]) if prior_names else []
-            row.prior_reported_qty = sum(flt(p.quantity_used) for p in earlier)
+                "parent": ["in", prior_names], "item": row.item},
+                fields=["quantity_used", "uom"]) if prior_names else []
+            row.prior_reported_qty = sum(flt(p.quantity_used) * get_item_uom_conversion(row.item, p.uom).conversion_factor for p in earlier) / factor
             row.balance_after_report = row.dispatched_qty - row.prior_reported_qty - flt(row.quantity_used)
             row.actual_rate_per_ha = flt(row.quantity_used) / self.mapped_area_ha if self.mapped_area_ha else 0
         if not self.is_new() and farmer_only:
@@ -159,6 +156,8 @@ class ReportedWork(Document):
         if self.review_status == "Accepted":
             self.reviewed_by = self.reviewed_by or frappe.session.user
             self.reviewed_on = self.reviewed_on or now_datetime()
+        from naseco_fieldopsbackend.resource_pricing import reconcile
+        reconcile(self, previous)
         accepted = frappe.get_all("Reported Work", filters={"crop_cycle": self.crop_cycle, "activity": self.activity, "review_status":"Accepted", "name":["!=", self.name or ""]}, fields=["worked_polygon"])
         for row in accepted:
             polygon = polygon.difference(_points(row.worked_polygon))

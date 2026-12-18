@@ -57,6 +57,17 @@
 {% for title, value in [('Field notes',doc.notes),('Review notes',doc.review_notes)] %}
 {% if value %}<div class="note"><b>{{ title }}</b> &ndash; {{ value|e }}</div>{% endif %}
 {% endfor %}
+{% if doc.resource_pricing and doc.resource_pricing != "Legacy" %}
+{% if doc.resource_pricing == "Pending" %}
+<p>Operational costs pending price review.</p>
+{% elif doc.inputs_used or doc.provisions or doc.labor_details %}
+<table><tr><th colspan="3">Operational costs &middot; {{ (frappe.db.get_value("Price List", "FieldOps Resource Rates", "currency") or "")|e }}</th></tr>
+<tr><th>Inputs</th><th>Labour</th><th>Provisions</th></tr>
+<tr>{% for lines in [doc.inputs_used, doc.labor_details, doc.provisions] %}
+<td class="num">{{ qty(lines|sum(attribute='amount')) }}</td>
+{% endfor %}</tr></table>
+{% endif %}
+{% endif %}
 <table class="sign"><tr><th>Compiled by</th><th>Approved by</th></tr>
 <tr><td>{{ label("User",doc.reported_by or doc.owner,"full_name") }}</td>
 <td>{% if doc.review_status == "Accepted" and doc.reviewed_by %}{{ label("User",doc.reviewed_by,"full_name") }}{% if doc.reviewed_on %}<br>{{ doc.get_formatted("reviewed_on") }}{% endif %}{% else %}&nbsp;{% endif %}</td></tr></table>

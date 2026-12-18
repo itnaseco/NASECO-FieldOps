@@ -54,6 +54,8 @@
   "notes",
   "review_tab",
   "review_section",
+  "resource_pricing",
+  "resource_exceptions",
   "review_status",
   "review_notes",
   "review_audit_column",
@@ -369,6 +371,19 @@
    "label": "Mobile ID",
    "fieldtype": "Data",
    "reqd": 1
+  },
+  {
+   "fieldname": "resource_pricing",
+   "label": "Resource pricing",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "resource_exceptions",
+   "label": "Resource review",
+   "fieldtype": "Small Text",
+   "read_only": 1
   }
  ],
  "permissions": [
