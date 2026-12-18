@@ -132,7 +132,7 @@ class ReportedWork(Document):
             row.prior_reported_qty = sum(flt(p.quantity_used) * get_item_uom_conversion(row.item, p.uom).conversion_factor for p in earlier) / factor
             row.balance_after_report = row.dispatched_qty - row.prior_reported_qty - flt(row.quantity_used)
             row.actual_rate_per_ha = flt(row.quantity_used) / self.mapped_area_ha if self.mapped_area_ha else 0
-        if not self.is_new() and farmer_only:
+        if not self.is_new() and farmer_only and not self.flags.fieldops_supervisor_review:
             if self.review_status not in ("Reported", "Returned") or self.reported_by != frappe.session.user:
                 frappe.throw(_("This report cannot be edited by the farmer."), frappe.PermissionError)
         previous = self.get_doc_before_save() if not self.is_new() else None

@@ -49,9 +49,9 @@ def review_reported_work(name, decision, notes=None, expected_modified=None):
 		grower = frappe.db.get_value("Reported Work", name, "outgrower")
 		if not grower or frappe.db.get_value("Outgrower", grower, "assigned_supervisor") != frappe.session.user:
 			frappe.throw(_("This report is outside your assigned growers."), frappe.PermissionError)
-	doc = frappe.get_doc("Reported Work", name)
-	if expected_modified and str(doc.modified) != str(expected_modified):
-		frappe.throw(_("This report changed since you opened it. Refresh before reviewing."))
+	doc = frappe.get_doc("Reported Work", name, for_update=True)
+	if expected_modified and frappe.utils.get_datetime(doc.modified) != frappe.utils.get_datetime(expected_modified):
+		frappe.throw(_("This report changed since you opened it. Run Sync Data before reviewing."))
 	if decision in ("Returned", "Rejected") and not (notes or "").strip():
 		frappe.throw(_("Give a reason when returning or rejecting reported work."))
 	if doc.review_status not in ("Reported", "Returned"):
@@ -60,8 +60,14 @@ def review_reported_work(name, decision, notes=None, expected_modified=None):
 	doc.review_notes = (notes or "").strip() or None
 	doc.reviewed_by = frappe.session.user
 	doc.reviewed_on = frappe.utils.now_datetime()
+	# The scoped endpoint has verified the reviewer and only changes review fields.
+	doc.flags.fieldops_supervisor_review = True
 	doc.save(ignore_permissions=True)
-	return {"name": doc.name, "review_status": doc.review_status, "modified": str(doc.modified)}
+	saved = frappe.db.get_value("Reported Work", doc.name,
+		["name", "review_status", "review_notes", "reviewed_by", "reviewed_on", "modified"], as_dict=True)
+	if not saved or saved.review_status != decision or saved.reviewed_by != frappe.session.user:
+		frappe.throw(_("The review could not be verified. Refresh the report and try again."))
+	return {**saved, "success": True, "modified": str(saved.modified)}
 
 
 def _contains_file_reference(value, file_url):
