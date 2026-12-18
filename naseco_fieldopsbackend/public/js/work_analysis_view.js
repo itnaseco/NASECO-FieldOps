@@ -132,13 +132,18 @@ naseco_fieldopsbackend.workAnalysisView = function (
 				"<section class='wa-panel'><h4>Worked portions</h4></section>"
 			).appendTo(root);
 			showCoverage(d);
+			if (d.rows.some((row) => row.resource_pricing === "Pending")) {
+				$("<p class='wa-resource-note text-warning'>")
+					.text(__("Some work is awaiting prices. Incomplete costs are shown as a dash."))
+					.appendTo(root);
+			}
 			root.append(
 				"<p class='wa-resource-note'>Plan and posted issues cover the full stage. Labour and provisions include accepted and pending work within the filters. Rate is the amount per unit of reported quantity. The difference is not warehouse stock. Expected use assumes the stage rate applies to the verified footprint.</p>"
 			);
 			table(
 				"Stage inputs",
-				"Cycle|Stage|Item name|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance",
-				d.inputs, sameUnit(d.inputs, 3) ? [4, 5, 6, 7, 8, 9, 10] : []
+				"Cycle|Stage|Item name|Unit|Plan|Issued|Accepted|Pending|Issued less accepted|Expected|Variance|Accepted rate|Accepted amount",
+				d.inputs, sameUnit(d.inputs, 3) ? [4, 5, 6, 7, 8, 9, 10, 12] : [12]
 			);
 			for (const kind of ["Labour", "Provision"]) {
 				const resources = d.resources.filter((x) => x[0] === kind);
@@ -147,7 +152,7 @@ naseco_fieldopsbackend.workAnalysisView = function (
 					"Item name|Unit|Rate|Quantity|Amount" +
 						(kind === "Labour" ? "|Worker attendances" : ""),
 					resources.map(([, item, unit, quantity, amount, workers]) => {
-						const rate = quantity ? amount / quantity : null;
+						const rate = quantity && Number.isFinite(amount) ? amount / quantity : null;
 						const row = [item, unit, rate, quantity, amount];
 						if (kind === "Labour") row.push(workers);
 						return row;

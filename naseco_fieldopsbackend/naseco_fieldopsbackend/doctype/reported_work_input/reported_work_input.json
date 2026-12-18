@@ -14,7 +14,10 @@
   "dispatched_qty",
   "prior_reported_qty",
   "balance_after_report",
-  "actual_rate_per_ha"
+  "actual_rate_per_ha",
+  "rate",
+  "amount",
+  "rate_source"
  ],
  "fields": [
   {
@@ -76,6 +79,25 @@
    "fieldname": "variance_reason",
    "label": "Outside Plan / Variance Reason",
    "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "rate",
+   "label": "Unit rate",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "label": "Amount",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_source",
+   "label": "Item Price reference",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "permissions": []

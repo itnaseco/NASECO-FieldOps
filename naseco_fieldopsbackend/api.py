@@ -1909,6 +1909,12 @@ def _map_doc_to_mobile(doctype, doc_dict):
 
 		result[reverse.get(key, key)] = value
 
+	if doctype in ("Reported Work", "Crop Cycle") and FARMER_ROLE in _mobile_roles() and not _mobile_has_management_access():
+		for table in ("labor_details", "inputs_used", "provisions", "other_provisions", "input_reconciliation"):
+			for row in result.get(reverse.get(table, table)) or []:
+				for field in ("rate", "rate_per_person_day", "amount", "rate_source", "reported_cost", "verified_cost"):
+					row.pop(field, None)
+		result.pop("resource_exceptions", None)
 	_apply_legacy_area_response(doctype, result)
 
 	# ensure id fields returned

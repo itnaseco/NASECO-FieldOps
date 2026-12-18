@@ -1,6 +1,9 @@
 frappe.ui.form.on("Reported Work", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		if (frm.doc.resource_exceptions) {
+			frm.dashboard.add_comment(frappe.utils.escape_html(frm.doc.resource_exceptions), "orange", true);
+		}
 		const status = frm.doc.review_status || "Reported";
 		const colors = {
 			Reported: "blue",
