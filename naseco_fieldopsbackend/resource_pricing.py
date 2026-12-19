@@ -82,7 +82,8 @@ def apply_rates(doc, previous):
     doc.resource_pricing = "Pending" if missing else "Priced"
     if any(r.rate_source == "Legacy" for t, *_ in LINES for r in doc.get(t)) and not missing:
         doc.resource_pricing = "Legacy"
-    return [_("Check effective Item Prices for {0}").format(", ".join(missing))] if missing else []
+    return [_("Check {0} for {1} on {2}. Exactly one applicable Item Price is required.").format(
+        PRICE_LIST, ", ".join(missing), date)] if missing else []
 
 
 def reconcile(doc, previous):
@@ -93,8 +94,9 @@ def reconcile(doc, previous):
     ):
         warnings.extend(check_issues(doc))
     doc.resource_exceptions = "\n".join(warnings)
-    if warnings and doc.review_status == "Accepted":
-        frappe.throw(frappe.utils.escape_html(doc.resource_exceptions))
+    # A supervisor verifies field work. Only stores can post a stock movement.
+    # Retain exceptions for follow-up without changing inventory or recovery.
+    return warnings
 
 
 def posted_issues(dispatches):
@@ -167,8 +169,9 @@ def check_issues(doc):
             for uom, amount in rows:
                 used += flt(amount) * get_item_uom_conversion(code, uom).conversion_factor
         if used + qty > available + 0.000001:
-            warnings.append(_("Check submitted material issues for {0}. Available {1} {2}, requested {3}.").format(
-                code, flt(available - used, 4), unit, qty))
+            warnings.append(_("{0} ({1}) - stage issues {2}, other accepted use {3}, "
+                              "this report {4}, uncovered quantity {5}.").format(
+                code, unit, flt(available, 4), flt(used, 4), flt(qty, 4), flt(used + qty - available, 4)))
     return warnings
 
 
@@ -191,3 +194,33 @@ def validate_field_issue(doc):
         if qty > flt(balance) + 0.000001:
             frappe.throw(_("Insufficient stock for {0} in {1}. Available {2}, requested {3}.").format(
                 code, warehouse, balance, qty))
+
+
+@frappe.whitelist(methods=["POST"])
+def recheck_resources(name):
+    """Refresh unresolved prices and issue warnings without unlocking reviewed work."""
+    from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
+
+    doc = frappe.get_doc("Reported Work", name, for_update=True)
+    doc.check_permission("write")
+    roles = set(frappe.get_roles())
+    if not roles.intersection({"System Manager", "Outgrower Manager"}) and frappe.session.user != "Administrator":
+        if "Outgrower Supervisor" not in roles or frappe.db.get_value(
+            "Outgrower", doc.outgrower, "assigned_supervisor"
+        ) != frappe.session.user:
+            frappe.throw(_("This report is outside your assigned growers."), frappe.PermissionError)
+    if doc.review_status != "Accepted" or not (doc.resource_exceptions or doc.resource_pricing == "Pending"):
+        frappe.throw(_("Only accepted work with unresolved resources can be rechecked."))
+    previous = frappe.get_doc("Reported Work", name)
+    reconcile(doc, previous)
+    for table, _, _, rate in LINES:
+        frozen = {row.name for row in previous.get(table) if row.rate_source}
+        for row in doc.get(table):
+            if row.name not in frozen and row.rate_source and row.rate_source != "Legacy":
+                frappe.db.set_value(row.doctype, row.name, {
+                    rate: row.get(rate), "amount": row.amount, "rate_source": row.rate_source,
+                }, update_modified=False)
+    doc.db_set({"resource_exceptions": doc.resource_exceptions, "resource_pricing": doc.resource_pricing})
+    refresh_crop_cycle_inputs(doc.crop_cycle)
+    doc.notify_update()
+    return {"name": name, "resource_exceptions": doc.resource_exceptions}

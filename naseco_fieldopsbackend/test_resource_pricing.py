@@ -57,3 +57,13 @@ class TestResourcePricing(TestCase):
             self.assertEqual(len(pricing.posted_issues([dispatch, dispatch])), 1)
         with patch.object(frappe.db, "sql", return_value=[]):
             self.assertFalse(pricing.posted_issues([dispatch]))
+
+    def test_field_acceptance_retains_unresolved_resources(self):
+        doc = self.report()
+        doc.review_status = "Accepted"
+        with patch.object(pricing, "apply_rates", return_value=["Missing labour price"]), patch.object(
+            pricing, "check_issues", return_value=["Fuel shortfall"]
+        ):
+            pricing.reconcile(doc, None)
+        self.assertEqual(doc.review_status, "Accepted")
+        self.assertEqual(doc.resource_exceptions.splitlines(), ["Missing labour price", "Fuel shortfall"])
