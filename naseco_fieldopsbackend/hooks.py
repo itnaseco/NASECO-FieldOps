@@ -181,7 +181,11 @@ doc_events = {
 	},
 	"Stock Entry": {
 		"before_validate": "naseco_fieldopsbackend.fieldops_finance.populate_stock_entry_context",
-		"before_submit": "naseco_fieldopsbackend.fieldops_finance.populate_stock_entry_context",
+		"before_submit": [
+			"naseco_fieldopsbackend.fieldops_finance.populate_stock_entry_context",
+			"naseco_fieldopsbackend.field_stock.validate_returns",
+		],
+		"before_cancel": "naseco_fieldopsbackend.field_stock.guard_issue_cancel",
 		"on_submit": "naseco_fieldopsbackend.fieldops_finance.sync_input_request_from_stock",
 		"on_cancel": "naseco_fieldopsbackend.fieldops_finance.sync_input_request_from_stock",
 	},

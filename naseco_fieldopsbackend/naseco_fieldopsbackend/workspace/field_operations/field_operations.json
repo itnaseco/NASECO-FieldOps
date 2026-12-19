@@ -131,7 +131,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Operational Reports",
-   "link_count": 3,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -164,6 +164,28 @@
    "label": "Agronomy Progress",
    "link_count": 0,
    "link_to": "Season Agronomy Progress",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Field Stock Accountability",
+   "link_count": 0,
+   "link_to": "Field Stock Accountability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input Returns",
+   "link_count": 0,
+   "link_to": "Input Returns",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -264,7 +286,12 @@
    "stats_filter": "",
    "type": "DocType"
   },
-  {"label": "Work Analysis", "link_to": "work-analysis", "type": "Page", "color": "Green"},
+  {
+   "label": "Work Analysis",
+   "link_to": "work-analysis",
+   "type": "Page",
+   "color": "Green"
+  },
   {
    "color": "Green",
    "doc_view": "List",

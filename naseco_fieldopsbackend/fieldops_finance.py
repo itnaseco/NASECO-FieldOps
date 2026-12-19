@@ -298,6 +298,15 @@ def ensure_erpnext_custom_fields():
 		],
 		"Stock Entry Detail": [
 			{
+				"fieldname": "custom_field_return_dispatch",
+				"label": "Return against field dispatch",
+				"fieldtype": "Link",
+				"options": "Stage Input Dispatch",
+				"insert_after": "t_warehouse",
+				"depends_on": "eval:parent.purpose == 'Material Receipt'",
+				"no_copy": 1,
+			},
+			{
 				"fieldname": "custom_stage_input_request_item",
 				"label": "Stage Input Request Item",
 				"fieldtype": "Data",
@@ -1112,6 +1121,12 @@ def sync_input_request_from_stock(doc, method=None):
 	sync_reject_disposition_from_stock(doc, method)
 	from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs_from_stock
 	refresh_crop_cycle_inputs_from_stock(doc.name)
+	dispatches = {row.get("custom_field_return_dispatch") for row in doc.items} - {None, ""}
+	if dispatches:
+		from naseco_fieldopsbackend.input_reconciliation import refresh_crop_cycle_inputs
+		for cycle in set(frappe.get_all("Stage Input Dispatch",
+				filters={"name": ["in", list(dispatches)]}, pluck="crop_cycle")):
+			refresh_crop_cycle_inputs(cycle)
 
 
 def sync_advance_request_from_payment(doc, method=None):
