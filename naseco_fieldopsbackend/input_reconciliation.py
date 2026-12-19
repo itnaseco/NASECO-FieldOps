@@ -25,7 +25,7 @@ def refresh_crop_cycle_inputs(crop_cycle):
 
     # Serialize competing report/dispatch updates for the same cycle.
     frappe.db.sql("select name from `tabCrop Cycle` where name = %s for update", crop_cycle)
-    values = defaultdict(lambda: {"planned": 0.0, "issued": 0.0, "reported": 0.0, "accepted": 0.0, "reported_cost": 0.0, "verified_cost": 0.0, "resource_type": "Stock Input"})
+    values = defaultdict(lambda: {"planned": 0.0, "issued": 0.0, "returned": 0.0, "reported": 0.0, "accepted": 0.0, "reported_cost": 0.0, "verified_cost": 0.0, "resource_type": "Stock Input"})
 
     stage_names = dict(frappe.get_all(
         "Crop Cycle Stage", filters={"crop_cycle": crop_cycle},
@@ -50,6 +50,16 @@ def refresh_crop_cycle_inputs(crop_cycle):
     for dispatch in cycle_issues(crop_cycle):
         key = (stage_names.get(dispatch.stage, ""), dispatch.item_code, dispatch.unit or "")
         values[key]["issued"] += dispatch.quantity_dispatched
+
+    from naseco_fieldopsbackend.field_stock import returns_for
+    from naseco_fieldopsbackend.uom import get_item_uom_conversion
+    for r in returns_for([crop_cycle]):
+        unit = r.unit
+        matching = [k for k in values if k[:2] == (stage_names.get(r.stage, ""), r.item_code) and values[k]["issued"]]
+        if len(matching) == 1:
+            unit = matching[0][2]
+        factor = get_item_uom_conversion(r.item_code, unit).conversion_factor
+        values[(stage_names.get(r.stage, ""), r.item_code, unit)]["returned"] += r.returned / factor
 
     reports = frappe.get_all(
         "Reported Work", filters={"crop_cycle": crop_cycle, "review_status": ["in", ["Reported", "Accepted"]]},
@@ -152,7 +162,7 @@ def refresh_crop_cycle_inputs(crop_cycle):
             "idx": idx, "stage_name": stage, "item": item, "uom": uom,
             "planned_qty": totals["planned"], "issued_qty": totals["issued"],
             "reported_qty": totals["reported"], "verified_qty": totals["accepted"],
-            "field_balance": totals["issued"] - totals["accepted"],
+            "field_balance": totals["issued"] - totals["accepted"] - totals["returned"],
             "plan_variance": totals["accepted"] - totals["planned"],
             "outside_plan": not bool(totals["planned"]),
             "resource_type": totals["resource_type"],

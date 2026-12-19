@@ -1,0 +1,28 @@
+{
+ "doctype": "Report",
+ "name": "Field Stock Accountability",
+ "report_name": "Field Stock Accountability",
+ "module": "Naseco FieldOpsBackend",
+ "ref_doctype": "Crop Cycle",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "add_total_row": 0,
+ "modified": "2026-12-19 09:00:00.000000",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Outgrower Manager"
+  },
+  {
+   "role": "Outgrower Supervisor"
+  },
+  {
+   "role": "FieldOps Stores User"
+  },
+  {
+   "role": "FieldOps Finance Approver"
+  }
+ ]
+}

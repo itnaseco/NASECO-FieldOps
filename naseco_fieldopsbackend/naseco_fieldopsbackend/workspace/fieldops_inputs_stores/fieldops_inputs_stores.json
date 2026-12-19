@@ -194,7 +194,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Input Reports",
-   "link_count": 2,
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -216,6 +216,28 @@
    "label": "Financial Exposure",
    "link_count": 0,
    "link_to": "Crop Cycle Financial Exposure",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Field Stock Accountability",
+   "link_count": 0,
+   "link_to": "Field Stock Accountability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input Returns",
+   "link_count": 0,
+   "link_to": "Input Returns",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"

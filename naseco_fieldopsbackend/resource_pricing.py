@@ -105,7 +105,7 @@ def posted_issues(dispatches):
     if not entries:
         return []
     rows = frappe.db.sql("""
-        select i.parent, i.name, i.item_code, i.crop_cycle, i.transfer_qty, i.stock_uom, i.uom, i.qty
+        select i.parent, i.name, i.item_code, i.crop_cycle, i.transfer_qty, i.stock_uom, i.uom, i.qty, e.posting_date
         from `tabStock Entry Detail` i join `tabStock Entry` e on e.name=i.parent
         where e.docstatus=1 and e.purpose='Material Issue' and i.parent in %s
     """, (entries,), as_dict=True)
@@ -123,6 +123,8 @@ def posted_issues(dispatches):
         row = matches[0]
         seen.add(row.name)
         result = frappe._dict(d)
+        result.posting_date = row.posting_date
+        result.stock_entry_detail = row.name
         result.stock_qty = flt(row.transfer_qty)
         if d.unit == row.uom:
             result.quantity_dispatched = flt(row.qty)
@@ -154,9 +156,12 @@ def check_issues(doc):
         return []
     frappe.db.get_value("Crop Cycle", doc.crop_cycle, "name", for_update=True)
     warnings = []
+    from naseco_fieldopsbackend.field_stock import returns_for
+    returned = returns_for([doc.crop_cycle])
     posted = cycle_issues(doc.crop_cycle)
     for (code, unit), qty in requested.items():
         available = sum(d.stock_qty for d in posted if d.stage == doc.stage and d.item_code == code)
+        available -= sum(r.returned for r in returned if r.stage == doc.stage and r.item_code == code)
         used = 0
         for table, field in (("Reported Work Input", "quantity_used"), ("Reported Work Provision", "quantity")):
             extra = "and coalesce(c.cost_bearer,'Farmer') != 'Farmer'" if field == "quantity" else ""
@@ -169,7 +174,7 @@ def check_issues(doc):
             for uom, amount in rows:
                 used += flt(amount) * get_item_uom_conversion(code, uom).conversion_factor
         if used + qty > available + 0.000001:
-            warnings.append(_("{0} ({1}) - stage issues {2}, other accepted use {3}, "
+            warnings.append(_("{0} ({1}) - net stage issues {2}, other accepted use {3}, "
                               "this report {4}, uncovered quantity {5}.").format(
                 code, unit, flt(available, 4), flt(used, 4), flt(qty, 4), flt(used + qty - available, 4)))
     return warnings
